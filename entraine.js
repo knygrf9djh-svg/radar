@@ -19,6 +19,8 @@ const note = b => { if (b.n < 10) return -1; if (!b.ex) { if (b.t <= 0) return -
     return ok;
   };
   const d = e.demo = e.demo || { solde: 1000, depot: 1000, ref: 1000, pos: {}, journal: [], stats: {}, frais: 0, pilote: true };
+  // Tout est automatique : mode micro et PDG activés
+  if (!e.auto) { e.auto = true; d.micro = true; d.pilote = true; }
   const REG = e.reg = e.reg || { mise: 10, part: 40, perte: 20, off: [], effectif: 500 };
   const pauses = e.pauses = e.pauses || {};
   let elite = new Set(e.elite || []), achats = 0, ventes = 0, taux = 1;
@@ -67,6 +69,7 @@ const note = b => { if (b.n < 10) return -1; if (!b.ex) { if (b.t <= 0) return -
         else if (quoi === "vendre" && d.pos[val]) await vendre(val);
         else if (quoi === "mise" && [1, 2, 5, 10].includes(+val)) REG.mise = d.miseChoisie = +val;
         else if (quoi === "exigence") d.exigence = val === "on";
+        else if (quoi === "micro") d.micro = val === "on";
         else if (quoi === "acheter" && t && +t.lastPrice > 0 && val.endsWith("USDT") && !d.pos[val] && d.solde >= REG.mise) {
           const p = await prixClic(val);
           d.pos[val] = { c: "Toi", sens: 1, t: maintenant, max: 36e5, mise: REG.mise, qte: REG.mise * .999 * taux / p, obj: p * 1.02, stop: p * .985 };
@@ -120,16 +123,19 @@ const note = b => { if (b.n < 10) return -1; if (!b.ex) { if (b.t <= 0) return -
       if (q) {
         const p = prix.get(q.s); if (!p) continue;
         const v = p / q.e - 1;
-        if (v >= b.obj || v <= -b.stop || T - q.t > b.max) { const g = v - .002; b.n++; b.ok += g > 0; b.t += g; b.pos = null; e.essais = (e.essais || 0) + 1; }
+        if (v >= b.obj || v <= -b.stop || T - q.t > b.max) { const g = v - .002; b.n++; b.ok += g > 0; b.t += g; b.pos = null; e.essais = (e.essais || 0) + 1;
+          (e.fil = e.fil || []).push({ t: T, i: b.i, s: q.s, g }); if (e.fil.length > 40) e.fil.shift(); }
         continue;
       }
       for (let k = 0; k < 3; k++) {
         const t = prets[Math.random() * prets.length | 0], h = hist[t.symbol], p = h[19], m = p / h[14] - 1;
         if (!REG.off.includes(b.st) && [() => m > b.seuil, () => h[18] / h[0] - 1 < -b.seuil * 2 && p > h[18], () => +t.priceChangePercent > 3 && m > b.seuil / 2, () => p / h[0] - 1 > b.seuil && h[10] > h[0], () => m > b.seuil / 3 && p > h[18], () => p > Math.max(...h.slice(0, 19)) * (1 + b.seuil / 3), () => +t.priceChangePercent < -3 && m > b.seuil / 2, () => p > h[13] && h[13] > h[6] && h[6] > h[0]][b.st]()) {
           b.pos = { s: t.symbol, e: p, t: T };
-          if (T > avant && (d.exigence === false ? elite.has(b.i) : b.n >= 20 && b.ok / b.n >= .8 && note(b) > 0) && autorise(b.st, t.symbol, T) && d.pilote && !d.pos[t.symbol] && d.solde >= REG.mise && engage() + REG.mise <= REG.part / 100 * fonds() && fonds() >= d.ref - REG.perte) {
-            d.pos[t.symbol] = { c: "PDG", sens: 1, t: T, max: b.max, mise: REG.mise, qte: REG.mise * .999 * taux / p, obj: p * (1 + b.obj), stop: p * (1 - b.stop) };
-            d.solde -= REG.mise; achats++;
+          const mise = d.micro ? 1 : REG.mise;
+          // Mode micro : le PDG copie le premier tiers des salariés, même non certifiés
+          if (T > avant && (d.micro ? b.i % 3 === 0 : (d.exigence === false ? elite.has(b.i) : b.n >= 20 && b.ok / b.n >= .8 && note(b) > 0) && autorise(b.st, t.symbol, T)) && d.pilote && !d.pos[t.symbol] && d.solde >= mise && engage() + mise <= REG.part / 100 * fonds() && fonds() >= d.ref - REG.perte) {
+            d.pos[t.symbol] = { c: "PDG", sens: 1, t: T, max: d.micro ? Math.min(b.max, 18e4) : b.max, mise, qte: mise * .999 * taux / p, obj: p * (1 + b.obj), stop: p * (1 - b.stop) };
+            d.solde -= mise; achats++;
           }
           break;
         }
