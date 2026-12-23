@@ -1,0 +1,116 @@
+// Entraînement des 500 salariés : rejoue seconde par seconde les prix depuis le dernier passage
+const fs = require("fs");
+const API = "https://data-api.binance.vision/api/v3/";
+const json = async u => { const r = await fetch(API + u); if (!r.ok) throw new Error("Binance " + r.status); return r.json(); };
+const hasard = (a, b) => a + Math.random() * (b - a);
+const creer = (i, m) => ({ i, st: m ? m.st : i % 8, seuil: (m ? m.seuil : hasard(.0008, .006)) * hasard(.85, 1.15), obj: (m ? m.obj : hasard(.004, .025)) * hasard(.85, 1.15), stop: (m ? m.stop : hasard(.003, .015)) * hasard(.85, 1.15), max: (m ? m.max : hasard(12e4, 18e5)) * hasard(.85, 1.15), n: 0, ok: 0, t: 0, pos: null });
+const note = b => { if (b.n < 10) return -1; if (!b.ex) { if (b.t <= 0) return -1; b.ex = { n: b.n, t: b.t }; } const n = b.n - b.ex.n; if (n < 10) return -1; const m = (b.t - b.ex.t) / n; return m > 0 ? m : -1; };
+
+(async () => {
+  const e = fs.existsSync("employes.json") ? JSON.parse(fs.readFileSync("employes.json"))
+    : { bots: Array.from({ length: 500 }, (_, i) => creer(i)), vires: 0, maj: Date.now() - 600000 };
+  const bots = e.bots;
+  const d = e.demo = e.demo || { solde: 1000, depot: 1000, ref: 1000, pos: {}, journal: [], stats: {}, frais: 0, pilote: true };
+  const REG = e.reg = e.reg || { mise: 10, part: 40, perte: 20, off: [], effectif: 500 };
+  const pauses = e.pauses = e.pauses || {};
+  let elite = new Set(e.elite || []), achats = 0, ventes = 0, taux = 1;
+  const cours = {};
+  const valeur = s => d.pos[s].qte * (cours[s] || d.pos[s].qte && d.pos[s].mise / d.pos[s].qte) / (cours[s] ? taux : 1) * (cours[s] ? .999 : 1);
+  const engage = () => Object.values(d.pos).reduce((t, a) => t + a.mise, 0);
+  const fonds = () => Object.keys(d.pos).reduce((t, s) => t + valeur(s), d.solde);
+  const fin = Math.floor(Date.now() / 1000) * 1000 - 1000;
+  const debut = Math.floor(Math.max(e.maj, fin - 10800000) / 1000) * 1000; // au plus 1 h de rattrapage
+  const marche = await json("ticker/24hr");
+  const eur = marche.find(t => t.symbol === "EURUSDT");
+  if (!eur) throw new Error("Taux euro introuvable");
+  taux = +eur.lastPrice;
+  const top = marche
+    .filter(t => t.symbol.endsWith("USDT") && +t.count > 0 && !/^(USDC|U|FDUSD|TUSD|USD1|EUR)USDT$/.test(t.symbol))
+    .sort((a, b) => b.quoteVolume - a.quoteVolume).slice(0, 150);
+  const ouverts = new Set([...Object.keys(d.pos), ...bots.filter(b => b.pos).map(b => b.pos.s)]);
+  const liste = [...top, ...marche.filter(t => ouverts.has(t.symbol) && !top.includes(t))];
+  const dansTop = new Set(top.map(t => t.symbol));
+  const series = new Map();
+  for (const t of liste) {
+    try {
+      const m = new Map();
+      for (let d = debut - 20000; d <= fin;) {
+        const k = await json(`klines?symbol=${t.symbol}&interval=1s&startTime=${d}&endTime=${fin}&limit=1000`);
+        if (!k.length) break;
+        for (const x of k) m.set(x[0], +x[4]);
+        d = k.at(-1)[0] + 1000;
+      }
+      series.set(t.symbol, m);
+    } catch (x) { console.log(t.symbol, x.message); }
+  }
+  if (!series.size) throw new Error("Aucun prix reçu");
+
+  const hist = {};
+  let sec = 0;
+  for (let T = debut - 20000; T <= fin; T += 1000) {
+    const prets = [], prix = new Map();
+    for (const t of liste) {
+      const p = series.get(t.symbol)?.get(T);
+      if (p === undefined) continue;
+      const h = hist[t.symbol] = hist[t.symbol] || [];
+      h.push(p); if (h.length > 20) h.shift();
+      prix.set(t.symbol, p);
+      cours[t.symbol] = p;
+      if (h.length === 20 && dansTop.has(t.symbol)) prets.push(t);
+    }
+    if (T <= debut || !prets.length) continue;
+    // Positions du PDG : objectif, limite de perte ou temps écoulé
+    for (const sym in d.pos) {
+      const a = d.pos[sym], p = prix.get(sym);
+      if (!p || !(T - a.t > a.max || p >= a.obj || p <= a.stop)) continue;
+      const recu = valeur(sym), gain = recu - a.mise, k = d.stats[a.c] = d.stats[a.c] || { n: 0, ok: 0, t: 0 };
+      k.n++; k.ok += gain > 0; k.t += gain; d.frais += a.mise * .002; d.solde += recu; delete d.pos[sym];
+      d.journal.unshift({ c: a.c, t: T, h: new Date(T).toLocaleString("fr", { timeZone: "Europe/Paris" }), s: sym, recu, gain });
+      d.journal.length = Math.min(d.journal.length, 200); ventes++;
+    }
+    for (const b of bots) {
+      const q = b.pos;
+      if (q) {
+        const p = prix.get(q.s); if (!p) continue;
+        const v = p / q.e - 1;
+        if (v >= b.obj || v <= -b.stop || T - q.t > b.max) { const g = v - .002; b.n++; b.ok += g > 0; b.t += g; b.pos = null; }
+        continue;
+      }
+      for (let k = 0; k < 3; k++) {
+        const t = prets[Math.random() * prets.length | 0], h = hist[t.symbol], p = h[19], m = p / h[14] - 1;
+        if (!REG.off.includes(b.st) && [() => m > b.seuil, () => h[18] / h[0] - 1 < -b.seuil * 2 && p > h[18], () => +t.priceChangePercent > 3 && m > b.seuil / 2, () => p / h[0] - 1 > b.seuil && h[10] > h[0], () => m > b.seuil / 3 && p > h[18], () => p > Math.max(...h.slice(0, 19)) * (1 + b.seuil / 3), () => +t.priceChangePercent < -3 && m > b.seuil / 2, () => p > h[13] && h[13] > h[6] && h[6] > h[0]][b.st]()) {
+          b.pos = { s: t.symbol, e: p, t: T };
+          if (elite.has(b.i) && d.pilote && !d.pos[t.symbol] && d.solde >= REG.mise && engage() + REG.mise <= REG.part / 100 * fonds() && fonds() >= d.ref - REG.perte) {
+            d.pos[t.symbol] = { c: "PDG", sens: 1, t: T, max: b.max, mise: REG.mise, qte: REG.mise * .999 * taux / p, obj: p * (1 + b.obj), stop: p * (1 - b.stop) };
+            d.solde -= REG.mise; achats++;
+          }
+          break;
+        }
+      }
+    }
+    // Toutes les 30 s : les perdants sont remplacés par des variantes des meilleurs
+    if (++sec % 30 === 0) {
+      const tri = [...bots].sort((a, b) => note(b) - note(a));
+      elite = new Set(tri.filter(b => note(b) > 0 && !REG.off.includes(b.st)).slice(0, 20).map(b => b.i));
+      for (const b of bots.filter(b => b.n >= 15 && b.t < 0 && !b.pos).sort((a, b) => note(a) - note(b)).slice(0, 500)) {
+        bots[b.i] = creer(b.i, note(tri[0]) > 0 ? tri[Math.random() * 10 | 0] : null); e.vires++;
+      }
+    }
+    // Toutes les minutes : les directeurs règlent l'entreprise
+    if (sec % 60 === 0 && d.pilote) {
+      for (let i = 0; i < 8; i++) {
+        const eq = bots.filter(b => b.st === i), v = eq.reduce((a, b) => a + b.n, 0), g = eq.reduce((a, b) => a + b.t, 0), off = REG.off.includes(i);
+        if (!off && v >= 100 && g < 0 && REG.off.length < 6) { REG.off.push(i); pauses[i] = T; }
+        else if (off && T - pauses[i] > 18e5) { REG.off = REG.off.filter(x => x !== i); delete pauses[i]; for (const b of eq) { b.n = 0; b.ok = 0; b.t = 0; delete b.ex; } }
+      }
+      REG.mise = (d.stats.PDG?.t || 0) < -2 ? 5 : 10;
+      REG.part = top.filter(t => +t.priceChangePercent > 0).length < .4 * top.length ? 20 : 40;
+    }
+  }
+  e.elite = [...elite];
+  e.maj = fin;
+  fs.writeFileSync("employes.json", JSON.stringify(e));
+  console.log(sec + " s rejouées, " + bots.reduce((a, b) => a + b.n, 0) + " ventes, " + bots.filter(b => note(b) > 0).length + " certifiés");
+  if (process.env.NTFY_TOPIC && (achats || ventes))
+    await fetch("https://ntfy.sh/" + process.env.NTFY_TOPIC, { method: "POST", body: `PDG (démo) : ${achats} achat(s), ${ventes} vente(s), capital ${fonds().toFixed(2)} €` });
+})().catch(x => { console.error(x); process.exit(1); });

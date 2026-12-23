@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tchoupin"><meta name="theme-color" content="#0f2a21"><link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAEqklEQVR4nO3dzW0UQRRF4WfEHlKADRKEws55WCIEh2DJeXhHKCzYEAMhsLDUajGe8bjvq3o/db6lhXtaqjNV1d0z5ubD108GHPUu+gRQGwFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQvI8+Afj4++vP6Q8/fvs8+nVv+EPjpb3YzalxJRFQVVemszciI/ZAJR2o5/BvXUZA9SgduDdEQMXoBfg2RECVeI29Y0MEVIbvzOF1NAKChIBqGHEB5XJMAoKEgCAhoAJGrF9eRyYgSAgIEgKChIAgISBICAgSAipg3OcJ9SMTECQEBAkB1XD/+6f7MV1WRgIq4MfTY/QpnEVAZfhOQl4bcwLKbj/9eDXkeFlHQKmdLl56Q743BQgor3NbH6Uh91tKBFTSsYZG3JDkq81JXXnldf/l+zX/jO/Gr+XAdfuLJfHXOVZ0oJ6H27sRZ3IN9kC5ZL5n+CICKi9w+jECSqXW4vWMgLKoWI8RUBLltj4bAop3rJ4M048RUFFJ6jECCld067MhoEjV6zECClR347xHQDFKb5z3CKiMhPUYAYVosPXZENBsneoxApqsx8Z5j4DmabNx3iOg1JLXY73/w7n/3vGxg9Fs67Np+5HWcwMWMipd67GWS9iPp8cLAzZ/G9tv47zXbQa6frTmvMVbbpz3Ws1AbxqttBNDoXqsU0AHghjdUOOtz6bJEiamMGLYVqjHesxA+kTiPhWlXR/dlQ/Ia6gch7z9xnmvdkC+b/TAaaNoPVZ6DzRuvJXhXGTrs6k6Aw2dLQ4ffLV6rGhAE9aahDcFcqoX0LRxuvxIxEX16cfKBZT2SdaCi9ezSgFFrRGvvu6y9VihgA7X4zJUF5azleuxKgGJ9Tzc3nll9OpPVlMgIK+5Z1BDb9Vp+rH8AfmuXL4NLb54PUt9J3rQvidq3elXj2Wegcbtmr22RLC0AU245prcUNdkMwY07Yp92qB2rccS7oFC7vcM3RU1rseyzUBRdwvHjXHveixVQLH3mtuP9CBZlrDYelzO5NQKUaaYgfLU43jMFeqxDAGlqsfryIvUY+EBJaxHP/469VhsQGnr2V5lqRSOCQsoeT2HX2615mICqlLPW190tXos5DK+Vj17F848/NyizJ6B6tazncPpmWQ4tyhTZ6DS9eBF82Yg6mlpUkDU09WMgKinseEBUU9vYwOinvYGBkQ9KxgY0LEOqKeWsUsYD5LaG76J5kFSbzMu468pg3qKmnQj8XIf1FPXvEcZ5yqhntKmPo3nOXY/sz/OsS+GehoI+ETiuU/VoKIsXyxEUfHfC0NpBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBATJPx+VhE1Ynj0AAAAAAElFTkSuQmCC"><link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAAEqklEQVR4nO3dzW0UQRRF4WfEHlKADRKEws55WCIEh2DJeXhHKCzYEAMhsLDUajGe8bjvq3o/db6lhXtaqjNV1d0z5ubD108GHPUu+gRQGwFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQvI8+Afj4++vP6Q8/fvs8+nVv+EPjpb3YzalxJRFQVVemszciI/ZAJR2o5/BvXUZA9SgduDdEQMXoBfg2RECVeI29Y0MEVIbvzOF1NAKChIBqGHEB5XJMAoKEgCAhoAJGrF9eRyYgSAgIEgKChIAgISBICAgSAipg3OcJ9SMTECQEBAkB1XD/+6f7MV1WRgIq4MfTY/QpnEVAZfhOQl4bcwLKbj/9eDXkeFlHQKmdLl56Q743BQgor3NbH6Uh91tKBFTSsYZG3JDkq81JXXnldf/l+zX/jO/Gr+XAdfuLJfHXOVZ0oJ6H27sRZ3IN9kC5ZL5n+CICKi9w+jECSqXW4vWMgLKoWI8RUBLltj4bAop3rJ4M048RUFFJ6jECCld067MhoEjV6zECClR347xHQDFKb5z3CKiMhPUYAYVosPXZENBsneoxApqsx8Z5j4DmabNx3iOg1JLXY73/w7n/3vGxg9Fs67Np+5HWcwMWMipd67GWS9iPp8cLAzZ/G9tv47zXbQa6frTmvMVbbpz3Ws1AbxqttBNDoXqsU0AHghjdUOOtz6bJEiamMGLYVqjHesxA+kTiPhWlXR/dlQ/Ia6gch7z9xnmvdkC+b/TAaaNoPVZ6DzRuvJXhXGTrs6k6Aw2dLQ4ffLV6rGhAE9aahDcFcqoX0LRxuvxIxEX16cfKBZT2SdaCi9ezSgFFrRGvvu6y9VihgA7X4zJUF5azleuxKgGJ9Tzc3nll9OpPVlMgIK+5Z1BDb9Vp+rH8AfmuXL4NLb54PUt9J3rQvidq3elXj2Wegcbtmr22RLC0AU245prcUNdkMwY07Yp92qB2rccS7oFC7vcM3RU1rseyzUBRdwvHjXHveixVQLH3mtuP9CBZlrDYelzO5NQKUaaYgfLU43jMFeqxDAGlqsfryIvUY+EBJaxHP/469VhsQGnr2V5lqRSOCQsoeT2HX2615mICqlLPW190tXos5DK+Vj17F848/NyizJ6B6tazncPpmWQ4tyhTZ6DS9eBF82Yg6mlpUkDU09WMgKinseEBUU9vYwOinvYGBkQ9KxgY0LEOqKeWsUsYD5LaG76J5kFSbzMu468pg3qKmnQj8XIf1FPXvEcZ5yqhntKmPo3nOXY/sz/OsS+GehoI+ETiuU/VoKIsXyxEUfHfC0NpBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBAQJAUFCQJAQECQEBAkBQUJAkBAQJAQECQFBQkCQEBAkBATJPx+VhE1Ynj0AAAAAAElFTkSuQmCC"><title>Tchoupinshallah</title>
+<script>
+try{const code="const t={};onmessage=e=>{const[id,ms]=e.data;if(ms===null){clearInterval(t[id]);delete t[id]}else t[id]=setInterval(()=>postMessage(id),ms)}";
+const w=new Worker(URL.createObjectURL(new Blob([code],{type:"text/javascript"}))),f=new Map();let n=1;
+w.onmessage=e=>f.get(e.data)?.();window.setInterval=(fn,ms)=>{const id=n++;f.set(id,fn);w.postMessage([id,ms||0]);return id};window.clearInterval=id=>{f.delete(id);w.postMessage([id,null])}}catch(e){}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#ffffff;color:#14231f;font:14px system-ui,sans-serif;height:100vh;display:grid;grid-template:auto 1fr/320px 1fr 290px}
+.haut-page{grid-column:1/-1;display:flex;gap:18px;align-items:center;padding:12px 18px;border-bottom:1px solid #e3e8e6;flex-wrap:wrap}
+h1{font-size:18px;margin-right:auto}
+nav,aside,main{min-height:0;overflow:auto}nav{border-right:1px solid #e3e8e6;padding:12px}aside{border-left:1px solid #e3e8e6;padding:14px}
+main{display:flex;flex-direction:column}#g{flex:1;min-height:340px}
+input{width:100%;background:#ffffff;border:1px solid #d5ddda;border-radius:8px;color:inherit;padding:10px}
+button{background:none;border:0;border-radius:6px;color:inherit;font:inherit;padding:6px 10px;cursor:pointer}
+button:hover{background:#eef2f1}button.actif{background:#1f6f5b;color:#fff}
+.barre{display:flex;flex-wrap:wrap;gap:2px;margin-top:8px}
+.l{display:grid;grid-template-columns:1fr auto 70px;gap:8px;width:100%;text-align:left;padding:9px 8px}
+.l span{text-align:right;font-variant-numeric:tabular-nums}small{color:#66736f}
+.plus{color:#0f7a55}.moins{color:#c4383f}
+#titre{display:flex;gap:16px;align-items:baseline;padding:12px 16px}#prix{font-size:30px;font-weight:700}
+#conseil{margin:0 16px 10px;padding:14px;border-radius:10px;background:#eef2f1;font-size:18px;font-weight:600}
+#conseil.bas{background:#0f7a55}#conseil.haut{background:#c4383f}
+h2{font-size:14px;margin:18px 0 6px}p{color:#66736f;margin:5px 0}
+@media(max-width:900px){body{display:block;height:auto}nav{max-height:50vh}#g{height:55vh;flex:none}}
+nav{background:#eef2f1}nav button:hover{background:#fff}
+.l{background:none}.l.actif{background:#fff;color:inherit}
+button.actif{color:#fff}.l.actif{box-shadow:0 1px 4px #0002}
+#conseil.bas,#conseil.haut{color:#fff}
+.haut-page{background:#0f2e27;color:#fff}.haut-page button{color:#fff}.haut-page button.actif{background:#fff;color:#0f2e27}
+#reco{display:none;grid-column:1/-1;overflow:auto;padding:10px 24px;background:#f4f7f6}
+body.reco #reco{display:block}body.reco nav,body.reco main,body.reco aside{display:none}
+body.graph #porte,body.graph aside>h2:first-child,body.graph #reel{display:none}
+body.argent nav,body.argent main,body.argent #infos,body.argent #alertes,body.argent #alertes~p{display:none}
+body.argent aside{grid-column:1/-1;width:100%;max-width:640px;margin:auto;border:0;align-self:start;max-height:100%}
+#cartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin:12px 0}
+.carte{background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 10px #0001}.carte b{font-size:22px}
+.note{float:right;font-size:28px;font-weight:700}.jauge{height:8px;background:#e3e8e6;border-radius:4px;margin:10px 0}.jauge i{display:block;height:8px;border-radius:4px;background:#1f6f5b}
+.carte button{background:#1f6f5b;color:#fff;margin-top:8px}
+#trade{margin:0 16px 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#montant{width:100px;margin:0 4px}#trade button{padding:12px 26px;color:#fff;font-weight:700}
+#achete,#achete:hover{background:#0f7a55}#vends,#vends:hover{background:#c4383f}#suivi{width:100%;font-size:20px;font-weight:600}
+:root{color-scheme:dark}
+body{background:#0c1016;color:#e6e9ee;font-family:"Inter","Segoe UI",sans-serif;font-variant-numeric:tabular-nums;grid-template-columns:330px 1fr 300px}
+.haut-page{background:#11161f;border-bottom:1px solid #222a37;padding:10px 20px}h1{font-size:16px;letter-spacing:.02em}
+.haut-page button{color:#9aa4b5}.haut-page button.actif{background:#222b3a;color:#fff}
+nav{background:#11161f;border-color:#222a37}aside{background:#11161f;border-color:#222a37}
+input,#montant{background:#0c1016;border:1px solid #2b3545;color:#e6e9ee;padding:10px;border-radius:6px}
+button:hover{background:#1c2432}button.actif{background:#2b3a55;color:#fff}
+.l{border-bottom:1px solid #1a212d;border-radius:0}.l.actif{background:#1c2535;box-shadow:inset 3px 0 #4c8dff;color:#fff}
+p,small,h2+p{color:#8d98aa}h2{text-transform:uppercase;font-size:11px;letter-spacing:.08em;color:#8d98aa}
+.plus{color:#22c58b}.moins{color:#f6566a}
+#conseil{background:#151c28;border:1px solid #222a37}#conseil.bas{background:#0e6b4a}#conseil.haut{background:#9c2a3c}
+#prix{font-size:34px}
+#reco{background:#0c1016}#marche{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}
+#marche div{background:#11161f;border:1px solid #222a37;border-radius:8px;padding:12px 18px;min-width:180px}#marche b{display:block;font-size:20px}
+.carte{background:#11161f;border:1px solid #222a37;border-radius:10px;box-shadow:none}
+.jauge{background:#222a37}.jauge i{background:#22c58b}.carte button{background:#2b5fd9;width:100%}
+#trade{background:#11161f;border:1px solid #222a37;border-radius:10px;padding:12px}
+@media(max-width:900px){body{display:block}.haut-page{gap:8px}}
+.pos{border-bottom:1px solid #222a37;padding:10px 0}.pos button{border:1px solid #2b3545;margin:4px 4px 0 0}.rouge{background:#9c2a3c;color:#fff;width:100%;margin-top:10px}.carte,.pos b{cursor:pointer}
+.note{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;font-size:20px}.note span{width:52px;height:52px;border-radius:50%;background:#11161f;display:grid;place-items:center}
+.graf{background:#11161f;border:1px solid #222a37;border-radius:10px;padding:14px;margin-top:12px}.graf h2{margin-top:0}
+.rond{width:150px;height:150px;border-radius:50%;margin:8px auto;-webkit-mask:radial-gradient(circle,#0000 45%,#000 46%);mask:radial-gradient(circle,#0000 45%,#000 46%)}
+.graf p i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}.barre-g{background:#222a37;border-radius:4px}.barre-g i{display:block;height:8px;border-radius:4px}
+#ferme{background:#3a465a}
+:root{--f:#0a1017;--c:#121b26;--l:#223042;--or:#f0c05a}
+body{background:var(--f);font-family:"Manrope","Segoe UI",sans-serif}
+.haut-page{background:var(--f);border-color:var(--l);padding:14px 28px}h1{font-size:20px;display:flex;align-items:center;gap:10px}
+h1 em{font-style:normal;font-weight:400;color:var(--or)}.logo{color:var(--or);font-size:26px}
+#onglets{background:var(--c);padding:4px;border-radius:12px}#onglets button{padding:8px 18px;border-radius:9px}
+.haut-page #onglets button.actif{background:var(--or);color:#161005;font-weight:700}
+#reco{background:radial-gradient(900px 420px at 15% -10%,#1b2b3d,var(--f));padding:20px 5vw}
+.hero{padding:24px 0 14px}.hero h3{font:600 clamp(30px,4vw,48px)/1.1 "Fraunces",Georgia,serif;color:#fff;margin:0 0 10px}.hero p{max-width:560px;font-size:15px}
+nav,aside,.carte,#marche div,.graf,#trade{background:var(--c);border-color:var(--l)}
+.carte{border-radius:18px;padding:22px;transition:transform .2s,border-color .2s}.carte:hover{transform:translateY(-4px);border-color:var(--or)}
+.note span{background:var(--c)}.carte button{background:var(--or);color:#161005;font-weight:700;padding:11px}.carte button:hover{background:#ffd47d}
+#marche div{border-radius:14px}#trade,.graf{border-radius:14px}
+@media(prefers-reduced-motion:reduce){.carte{transition:none}}
+#cartes{display:block;max-width:760px}.hero{padding:10px 0}
+.verdict{background:var(--c);border:1px solid var(--l);border-radius:24px;padding:34px;margin-bottom:14px}.verdict.oui{border-color:#22c58b;background:linear-gradient(135deg,#123528,var(--c))}
+.verdict strong{display:block;font:600 clamp(34px,5vw,56px)/1.2 "Fraunces",Georgia,serif;color:#fff;margin:6px 0}
+.verdict button{background:var(--or);color:#161005;font-weight:800;padding:14px 22px;margin:14px 10px 6px 0;border-radius:12px}.verdict button+button{background:#243247;color:#fff}
+.ligne-r{display:grid;grid-template-columns:1fr auto auto;gap:18px;width:100%;text-align:left;background:var(--c);border:1px solid var(--l);border-radius:12px;padding:14px 18px;margin-bottom:8px}
+#marche{max-width:760px}#marche>div:last-child{flex-basis:100%}
+#reco>*{max-width:820px!important;margin-left:auto!important;margin-right:auto!important}.hero,.verdict{text-align:center}
+
+:root{color-scheme:light;--f:#f5f6fb;--c:#fff;--l:#e6e8f2;--or:#4b3df5}
+body,.haut-page{background:var(--f);color:#141735}.haut-page{background:#fff}h1 em,.logo{color:var(--or)}
+.haut-page button{color:#5c6182}#onglets{background:var(--f)}.haut-page #onglets button.actif{background:var(--or);color:#fff}
+#reco{background:var(--f)}.hero{display:none}p,small,h2,h2+p{color:#6b708f}button:hover{background:#eef0fb}button.actif{background:#e6e4ff;color:#2a1fb8}
+nav,aside{background:#fff}input,#montant{background:#fff;color:#141735;border-color:var(--l)}.l{border-color:var(--l)}.l.actif{background:#efedff;color:#141735}
+.plus{color:#0a8f5b}.moins{color:#d9334e}#conseil{background:#fff;border-color:var(--l)}#conseil.bas,#conseil.haut{color:#fff}
+.solde{background:linear-gradient(135deg,#4b3df5,#7a4ff0);color:#fff;border-radius:28px;padding:36px;text-align:center}
+.solde small{color:#dcd9ff;font-size:14px}.solde strong{display:block;font-size:clamp(40px,7vw,68px);line-height:1.2}
+.solde>span{display:inline-block;background:#fff;border-radius:20px;padding:5px 14px;font-weight:700}
+.solde div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.solde button{background:#fff;color:#2a1fb8;font-weight:800;padding:14px 22px;border-radius:14px}.solde button.second{background:#ffffff2e;color:#fff}
+.tuiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.tuiles div,.bloc,.conseil-r,#marche div,.graf,#trade{background:#fff;border:1px solid var(--l);border-radius:18px;padding:16px;color:#6b708f}
+.tuiles b{display:block;font-size:26px;color:#141735}.bloc p{display:flex;justify-content:space-between;border-bottom:1px solid var(--l);padding:8px 0}
+.conseil-r{width:100%;margin-top:12px}#marche b{color:#141735}#marche b.plus{color:#0a8f5b}#marche b.moins{color:#d9334e}
+
+h1{gap:6px}h1 em{margin-left:-6px;font-weight:800}
+body.graph{grid-template-columns:300px 1fr 330px}
+body:not(.graph) #trade{display:none}
+body.graph main{padding:12px;gap:8px}body.graph #titre{padding:14px 18px;background:#fff;border:1px solid var(--l);border-radius:16px}
+body.graph #unites{margin:0!important;background:#fff;border-radius:12px;padding:4px;align-self:flex-start}
+body.graph #conseil{margin:0;font-size:15px;border-radius:12px;padding:10px 16px}
+body.graph #g{background:#fff;border:1px solid var(--l);border-radius:16px;overflow:hidden;min-height:420px}
+body.graph #trade{margin:14px 0;display:grid;grid-template-columns:1fr;gap:10px;padding:18px;box-shadow:0 8px 24px #4b3df51a}
+body.graph #trade button{width:100%;padding:15px;border-radius:12px}#montant{width:100%;margin:6px 0 0;font-size:24px;font-weight:700}
+body.graph #trade label{font-size:13px;color:#6b708f}body.graph #suivi{font-size:16px;line-height:1.7}
+body.graph #liste{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:stretch;align-content:start}
+body.graph #liste>p,body.graph #liste>[data-z]{grid-column:1/-1}
+#liste>.l{grid-column:1;background:#fff;border:1px solid var(--l);border-radius:12px}#liste>.l.actif{border-color:var(--or);background:#efedff}
+#liste>[data-x]{grid-column:2;font-size:0;width:36px;background:#fdecef;border-radius:12px}#liste>[data-x] small{display:none}#liste>[data-x]::after{content:"✕";font-size:15px;color:#d9334e}
+@media(max-width:900px){body.graph{display:block}}
+body.graph #trade+h2{display:none}
+#plus{display:none;grid-column:1/-1;overflow:auto;padding:24px;background:var(--f)}body.plus #plus{display:block}body.plus nav,body.plus main,body.plus aside{display:none}
+#plus>div{max-width:1000px;margin:0 auto 16px}.carreaux{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}
+.carreaux button,.carreaux button:hover{color:#fff;padding:16px 6px;border-radius:12px;font-weight:800}.deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+#humeur b{font-size:40px;color:#141735}.echelle{height:12px;border-radius:6px;background:linear-gradient(90deg,#d9334e,#f5a623,#0a8f5b);position:relative}.echelle i{position:absolute;top:-4px;width:6px;height:20px;background:#141735;border-radius:3px}
+
+:root{color-scheme:dark;--f:#07090f;--c:#10141f;--l:#1f2636;--or:#5eead4}
+body,#reco,#plus{background:radial-gradient(1100px 600px at 50% -200px,#14323a,#07090f 70%) fixed;color:#eef2fb}
+.haut-page{background:#07090fcc;border-color:var(--l)}.logo,h1 em{color:var(--or)}.haut-page button{color:#93a0ba}#onglets{background:#10141f;border-radius:30px}#onglets button{border-radius:30px}
+.haut-page #onglets button.actif{background:var(--or);color:#04201c}nav,aside{background:#0b0e17;border-color:var(--l)}
+.solde{background:linear-gradient(145deg,#12363a,#10141f 65%);border:1px solid #5eead455;box-shadow:0 20px 60px #5eead41f}.solde small{color:#93a0ba}
+.solde>span{background:#07090f}.solde button{background:var(--or);color:#04201c;border-radius:30px}.solde button.second{background:#1f2636;color:#eef2fb}
+.tuiles div,.bloc,.conseil-r,#marche div,.graf,#trade,body.graph #titre,body.graph #unites,body.graph #g,body.graph #trade,#conseil,#liste>.l,.bloc p{background:var(--c);border-color:var(--l);color:#93a0ba}
+.tuiles b,#marche b,#humeur b,#titre b,#prix,.l b{color:#eef2fb}.echelle i{background:#fff}
+input,#montant{background:#07090f;color:#eef2fb;border-color:var(--l)}button:hover{background:#1a2233}button.actif,#liste>.l.actif{background:#163b3d;color:#fff}
+#liste>[data-x]{background:#2a141c}.plus,#marche b.plus{color:#4ade80}.moins,#marche b.moins{color:#fb7185}
+.haut-page,.haut-page h1,#fonds,#statut{color:#eef2fb}.haut-page button.actif{color:#04201c}.verdict strong{color:#fff}
+#marche,#quand,#cartes~h2,#cartes~p{display:none}#cartes{max-width:640px}
+.solde{padding:44px 30px;border-radius:36px;margin-top:10px}.solde strong{font-size:clamp(48px,8vw,80px);letter-spacing:-.03em}
+.solde svg{display:block;width:100%;height:70px;margin:22px 0}.solde .gros{width:100%;padding:20px;font-size:19px;border-radius:40px}.solde button.on{background:#fb7185;color:#2a0710}
+.tuiles{margin:18px 0}.tuiles div{text-align:center}
+#agents{display:none;grid-column:1/-1;overflow:auto;padding:24px}body.agents #agents{display:block}body.agents nav,body.agents main,body.agents aside{display:none}
+.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;max-width:1200px;margin:auto}.services .graf p{display:flex;justify-content:space-between;gap:10px;margin:9px 0}
+#gestion{max-width:1200px;margin:0 auto 14px}.cmd{border:1px solid var(--l);margin:4px}#gestion label{display:inline-block}#ent{display:none;grid-column:1/-1;overflow:auto;padding:24px}body.ent #ent{display:block}body.ent nav,body.ent main,body.ent aside{display:none}
+.points{display:grid;grid-template-columns:repeat(50,1fr);gap:2px}.points i{aspect-ratio:1;border-radius:2px;background:#334155}
+
+:root{--f:#0f1115;--c:#171a21;--l:#272b35;--or:#7c9cc4}
+body,#reco,#plus,#ent{background:#0f1115!important;font-family:"Inter","Segoe UI",system-ui,sans-serif}
+*{border-radius:6px!important}.points i{border-radius:1px!important}.rond{border-radius:50%!important}
+.haut-page{background:#0f1115}.haut-page #onglets button.actif,.solde button,.cmd.actif,.carte button{background:#3a4d6b!important;color:#fff!important}
+.solde{background:var(--c)!important;border:1px solid var(--l);box-shadow:none!important;padding:30px}.solde strong{font-size:52px!important;font-weight:600}.solde button.on{background:#4a2b33!important}
+.solde polyline{stroke:#7c9cc4}h1 .logo{display:none}h1 em{color:#7c9cc4;font-weight:600}
+.graf,.bloc,.tuiles div{box-shadow:none;border:1px solid var(--l)}
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Manrope:wght@400;600;800&display=swap"><style>
+:root{color-scheme:light!important;--f:#f3f5f4!important;--c:#fff!important;--l:#e1e7e4!important;--or:#0f6b4f!important}
+body,#reco,#plus,#ent{background:#f3f5f4!important;color:#14201b!important}
+.haut-page{background:#0f2a21!important;border:0!important}.haut-page,.haut-page h1,#fonds,#statut,#debit,.haut-page button{color:#fff!important}h1 em{color:#7fd8b4!important}
+#onglets{background:#ffffff14!important}.haut-page #onglets button.actif{background:#fff!important;color:#0f2a21!important}
+nav,aside,.graf,.bloc,.carte,#trade,#marche div,body.graph #titre,body.graph #unites,body.graph #g,#conseil,#liste>.l,.boite,.chiffres div{background:#fff!important;border:1px solid #e1e7e4!important;color:#5d6b66!important}
+input,#montant{background:#fff!important;color:#14201b!important}.l b,#prix,#titre b,h2,#humeur b{color:#14201b!important}
+.cmd.actif,.carte button{background:#0f6b4f!important}button.actif,#liste>.l.actif{background:#e2f1eb!important;color:#0f6b4f!important}.cmd.actif{color:#fff!important}
+.plus{color:#0f7a55!important}.moins{color:#c0384b!important}
+#cartes{max-width:1150px!important}#reco>h2,#marche,#quand,#reco>p{display:none}
+.tableau{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:20px;align-items:start;text-align:left}
+.boite{padding:26px;margin-bottom:16px;border-radius:14px!important}.boite strong{display:block;font-size:56px;font-weight:700;letter-spacing:-.03em;color:#14201b;font-variant-numeric:tabular-nums}
+.principal{width:100%;padding:16px;background:#0f6b4f!important;color:#fff!important;font-weight:700;font-size:17px}
+.chiffres{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}.chiffres div{padding:14px;border-radius:14px!important}.chiffres b{display:block;font-size:22px;color:#14201b}
+.rang{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #e1e7e4;padding:9px 0;margin:0}.rang em{font-style:normal}
+</style><style>.org{max-width:1150px;margin:auto}.org h2{margin:24px 0 10px}.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.fiche{background:#fff;border:1px solid #e1e7e4;border-radius:14px!important;padding:16px;display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:center}.fiche small{grid-column:2;color:#5d6b66}.fiche button{grid-column:1/-1;margin-top:8px}
+.ava{grid-row:span 2;width:44px;height:44px;border-radius:50%!important;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px}.chef{max-width:420px;margin:auto;border:2px solid #14201b}.eteint{opacity:.45}
+#gestion{border-radius:14px!important}select{padding:8px;border:1px solid #e1e7e4}</style><style>@media(max-width:900px){
+body{display:block!important;height:auto!important;padding-bottom:calc(74px + env(safe-area-inset-bottom));overflow-x:hidden}
+.haut-page{padding:calc(10px + env(safe-area-inset-top)) 14px 10px!important;gap:6px 12px!important;font-size:13px}.haut-page h1{font-size:17px;width:100%}
+#onglets{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;background:#0f2a21!important;border-radius:0!important;padding:8px 4px calc(8px + env(safe-area-inset-bottom))!important}
+#onglets button{flex:1;padding:10px 2px!important;font-size:12px}
+#reco,#plus,#ent{padding:14px!important}.tableau{grid-template-columns:1fr!important}.boite{padding:18px}.boite strong{font-size:42px!important}
+.deux,.services{grid-template-columns:1fr!important}nav{max-height:38vh!important}#g{height:48vh!important;min-height:320px}aside{width:auto!important;border:0!important}
+button{min-height:40px}input,select{font-size:16px!important}.rang{font-size:13px}#ent svg{min-width:0}}</style><style>:root{color-scheme:dark!important}
+body,#reco,#plus,#ent{background:#0a0d14!important;color:#eef2fb!important}
+.haut-page,#onglets{background:#0d111a!important}.haut-page{border-bottom:1px solid #222a3a!important}h1 em{color:#5eead4!important}.haut-page #onglets button.actif{background:#5eead4!important;color:#04201c!important}
+nav,aside,.graf,.bloc,.carte,#trade,#marche div,body.graph #titre,body.graph #unites,body.graph #g,#conseil,#liste>.l,.boite,.chiffres div,#gestion,.fiche{background:#10141d!important;border-color:#222a3a!important;color:#8d98ab!important}
+.boite strong,.chiffres b,.l b,#prix,#titre b,h2,#humeur b{color:#eef2fb!important}input,select,#montant{background:#0a0d14!important;color:#eef2fb!important;border-color:#222a3a!important}
+.principal,.cmd.actif,.carte button{background:#5eead4!important;color:#04201c!important}button.actif,#liste>.l.actif{background:#17313a!important;color:#5eead4!important}
+.rang{border-color:#222a3a!important}.plus{color:#4ade80!important}.moins{color:#fb7185!important}</style></head><body>
+<div class="haut-page"><h1><span class="logo">◎</span> Tchoupin<em>shallah</em></h1><div id="onglets"><button data-v="reco" class="actif">Accueil</button><button data-v="graph">Trader</button><button data-v="argent">Mon argent</button><button data-v="plus">Radar+</button><button data-v="ent">Salariés</button></div><b id="fonds"></b><span id="debit"></span><span id="statut">Chargement...</span>
+<button id="son">Activer les alertes</button></div>
+<section id="reco"><div class="hero"><h3>Que faire maintenant ?</h3><p>Entraînement avec argent fictif. Aucun gain n’est garanti.</p></div><div id="cartes"></div><h2>Le marché</h2><div id="marche"></div><p id="quand">Calcul en cours, environ une minute...</p><p>Note calculée sur des bougies d'une heure : tendance, élan, RSI, volume, place dans la zone. Ce n'est pas une prédiction : une bonne note peut quand même perdre.</p></section>
+<section id="plus"></section>
+<section id="agents"></section>
+<section id="ent"><div id="gestion" class="graf"></div><div id="rapport"></div></section>
+<nav><input id="q" placeholder="Chercher une crypto">
+<div class="barre" id="cats"></div>
+<div class="barre" id="filtres"><button data-v="tous" class="actif">Tout</button><button data-v="bas">Achat ?</button><button data-v="haut">Vente ?</button><button data-v="mes">Démo</button></div>
+<div id="liste"></div></nav>
+<main><div id="titre"><b id="nom">--</b><span id="prix"></span><span id="var"></span><button id="etoile">☆ Favori</button><button id="alarme">Alerte prix</button></div>
+<div class="barre" id="unites" style="margin:0 16px 10px"><button data-v="5m">5 min</button><button data-v="15m" class="actif">15 min</button><button data-v="1h">1 h</button><button data-v="4h">4 h</button><button data-v="1d">1 jour</button></div>
+<div id="conseil">ATTENDRE</div><div id="trade"><label>Montant <input id="montant" type="number" min="1" value="100"> €</label>
+<button id="achete">▲ Acheter (ça monte)</button><button id="vends">▼ Vendre (ça baisse)</button><button id="ferme">Clôturer ma position</button><div id="suivi"></div></div><div id="g"></div></main>
+<aside><h2>Mon argent</h2><div id="porte"></div><button id="reel" style="border:1px solid #1f6f5b;margin-top:8px">Suivre ma vraie crypto (celle affichée)</button><div id="infos"></div><h2>Mes alertes</h2><div id="alertes"><p>Aucune pour l'instant.</p></div>
+<p>Prix Binance en USDT, différents de MetaTrader. « Or » suit le jeton PAXG. Aucun ordre n'est passé. Ce n'est pas un conseil financier.</p></aside>
+<script>
+const FAPI="https://fapi.binance.com/fapi/v1/",MAT={XAU:"XAUUSD (or)",XAG:"Argent",XPT:"Platine",XPD:"Palladium",COPPER:"Cuivre",CL:"Pétrole WTI",BZ:"Pétrole Brent",NATGAS:"Gaz naturel"};
+const $=id=>document.getElementById(id),API="https://data-api.binance.vision/api/v3/";
+const CATS={"Top 40":null,"Grandes":"BTC ETH BNB SOL XRP ADA TRX AVAX LINK DOT LTC BCH","DeFi":"UNI AAVE LINK MKR CRV LDO COMP SNX CAKE INJ","Meme":"DOGE SHIB PEPE FLOKI BONK WIF","IA":"FET RENDER TAO WLD GRT NEAR","Métaux et matières":Object.keys(MAT).join(" ")};
+let cat="Top 40",filtre="tous",unite="15m",choix="BTCUSDT",tous=[],signaux={},audio,recadrer=true,premier=true;
+let demo={solde:1000,pos:{}},dernier=null,taux=1;
+try{demo=JSON.parse(localStorage.getItem("demo"))||demo}catch(e){}
+const sauver=()=>{try{localStorage.setItem("demo",JSON.stringify(demo))}catch(e){}};
+const sensDe=s=>demo.pos[s].sens||1;
+const valeur=(s,px)=>{const p=demo.pos[s],v=p.qte*px/taux;return sensDe(s)>0?v*.999:Math.max(0,p.mise*1.998-v)};
+function avis(s,px){const a=demo.pos[s],d=sensDe(s),g=valeur(s,px)-a.mise,mot=d>0?"VENDRE":"CLÔTURER";
+return g>=2?`${mot} ? +${g.toFixed(2)} €`:d*(px-a.stop)<=0?mot+" : limite de perte atteinte":signaux[s]===(d>0?"haut":"bas")?mot+" ? signal contraire":"Garder"}
+const histo={demo:[],reel:[]};
+function bloc(titre,pos,cle,libre){const l=Object.entries(pos).map(([s,a])=>{const t=tous.find(x=>x.symbol===s);if(!t)return null;
+const v=cle==="demo"?valeur(s,+t.lastPrice):a.qte*t.lastPrice/taux*.999;return{s,a,v,g:v-a.mise,amp:v*(t.highPrice-t.lowPrice)/t.lastPrice/2}}).filter(Boolean);
+if(l.length!==Object.keys(pos).length)return"";const total=libre+l.reduce((x,p)=>x+p.v,0),gain=cle==="demo"?total-(demo.depot??1000):l.reduce((x,p)=>x+p.g,0);
+const h=histo[cle];h.push(gain);if(h.length>300)h.shift();const min=Math.min(...h),max=Math.max(...h);
+const pts=h.map((v,i)=>`${i*240/Math.max(1,h.length-1)},${55-(v-min)*50/(max-min||1)}`).join(" ");
+return `<p><b>${titre} : ${total.toFixed(2)} €</b><br><span class="${gain<0?"moins":"plus"}">${gain<0?"Tu perds":"Tu gagnes"} ${Math.abs(gain).toFixed(2)} €</span></p>
+<svg viewBox="0 0 240 60" width="100%"><polyline points="${pts}" fill="none" stroke="${gain<0?"#c4383f":"#0f7a55"}" stroke-width="2"/></svg>`+
+l.map(p=>`<div class="pos"><b data-voir="${p.s}">${nom(p.s)}</b> ${cle==="demo"?(sensDe(p.s)>0?"▲ hausse":"▼ baisse"):""} : ${p.v.toFixed(2)} € <span class="${p.g<0?"moins":"plus"}">(${p.g.toFixed(2)} €)</span><br><small>Peut bouger d'environ ± ${p.amp.toFixed(2)} € par jour</small><br>
+<button data-voir="${p.s}">Voir</button>${cle==="demo"?`<button data-x="${p.s}" data-part="0.5">Clôturer la moitié</button><button data-x="${p.s}" data-part="1">Clôturer</button>`:`<button data-x="${p.s}" data-c="reel">Retirer (j'ai vendu)</button>`}</div>`).join("")+(cle==="demo"&&l.length?'<button data-tout="1" class="rouge">Tout clôturer (démo)</button>':"")}
+const COUL=["#4c8dff","#22c58b","#f5a623","#f6566a","#9b6bff","#2ec5d3","#e86fb0","#8d98aa"];
+function camembert(titre,parts){const total=parts.reduce((x,p)=>x+p[1],0);if(!total)return"";let a=0;
+const d=parts.map((p,i)=>{const b=a;a+=p[1]*100/total;return`${p[2]||COUL[i%8]} ${b}% ${a}%`}).join(",");
+return`<div class="graf"><h2>${titre}</h2><div class="rond" style="background:conic-gradient(${d})"></div>`+parts.map((p,i)=>`<p><i style="background:${p[2]||COUL[i%8]}"></i>${p[0]} : ${Math.round(p[1]*100/total)} %</p>`).join("")+"</div>"}
+function graphiques(){const l=Object.keys(demo.pos).map(s=>{const t=tous.find(x=>x.symbol===s);if(!t)return null;const v=valeur(s,+t.lastPrice);return[nom(s),v,v-demo.pos[s].mise]}).filter(Boolean);
+const max=Math.max(.01,...l.map(x=>Math.abs(x[2])));
+return camembert("Où est ton argent (démo)",[["Disponible",demo.solde,"#3a465a"],...l.map(x=>[x[0],x[1]])])+(l.length?'<div class="graf"><h2>Gain ou perte par crypto</h2>'+l.map(x=>`<p>${x[0]} : ${x[2].toFixed(2)} €</p><div class="barre-g"><i style="width:${Math.abs(x[2])*100/max}%;background:${x[2]<0?"#f6566a":"#22c58b"}"></i></div>`).join("")+"</div>":"")}
+function journal(){const j=demo.journal||[],ok=j.filter(x=>x.gain>0).length,t=j.reduce((a,x)=>a+x.gain,0);
+return`<div class="graf"><h2>Journal des trades démo</h2><p>Les positions se ferment toutes seules (gain, perte ou délai) tant que la page est ouverte.</p>`+
+(j.length?`<p>${j.length} ventes, ${Math.round(100*ok/j.length)} % gagnantes, total <b class="${t<0?"moins":"plus"}">${t.toFixed(2)} €</b></p>`+j.slice(0,15).map(x=>`<p>${x.h} · ${nom(x.s)} <span class="${x.gain<0?"moins":"plus"}">${x.gain.toFixed(2)} €</span></p>`).join(""):"<p>Aucune vente pour l'instant.</p>")+"</div>"}
+function auto(){return;let ferme=false;for(const s in demo.pos){const a=demo.pos[s],t=tous.find(x=>x.symbol===s);if(!t)continue;
+const px=+t.lastPrice,d=sensDe(s),g=valeur(s,px)-a.mise;
+if(!a.obj){a.stop=px*(1-d*.02);a.obj=px*(1+d*.03)}if(!a.t)a.t=Date.now();
+const raison=a.mini?"ancienne mini position":a.max&&Date.now()-a.t>a.max?"temps écoulé":d*(px-a.obj)>=0?"objectif atteint":d*(px-a.stop)<=0?"limite de perte":"";
+if(raison){vendre(s,1);ferme=true;if(!a.mini&&!a.c)alerter(`Position fermée : ${nom(s)}, ${raison} (${g.toFixed(2)} €)`)}}
+if(ferme){sauver();porte();afficher()}}
+setInterval(auto,500);
+function porte(){for(const s in demo.pos){const t=tous.find(x=>x.symbol===s);if(!t)continue;const m=avis(s,+t.lastPrice),cle=m.split(/[+:]/)[0];
+if(m!=="Garder"&&demo.pos[s].dit!==cle){demo.pos[s].dit=cle;sauver();alerter(nom(s)+" : "+m)}}
+demo.reel=demo.reel||{};$("porte").innerHTML=bloc("Démo",demo.pos,"demo",demo.solde)+(Object.keys(demo.reel).length?bloc("Ma vraie crypto",demo.reel,"reel",0):"")+graphiques()+journal()}
+function ligne(s){const t=tous.find(x=>x.symbol===s);if(!t)return"";const g=valeur(s,+t.lastPrice)-demo.pos[s].mise;
+return `<button class="l" data-s="${s}"><b>${nom(s)}<br><small>${avis(s,+t.lastPrice)}</small></b><span>${valeur(s,+t.lastPrice).toFixed(2)} €</span><span class="${g<0?"moins":"plus"}">${g.toFixed(2)} €</span></button><button data-x="${s}"><small>Clôturer ${nom(s)} (démo)</small></button>`}
+let pause=0,complet=0,metaux=0,direct=0;try{pause=+localStorage.getItem("pause")||0}catch(e){}
+const attendre=ms=>{pause=Date.now()+ms;try{localStorage.setItem("pause",pause)}catch(e){}};
+const json=async u=>{if(Date.now()<pause)throw 0;let r;try{r=await fetch((/symbol=(XAU|XAG|XPT|XPD|COPPER|CL|BZ|NATGAS)USDT/.test(u)?FAPI:API)+u)}catch(e){if(!u.includes("symbol=")&&!u.startswith("fapi"))attendre(180000);throw e}if(r.status===429||r.status===418){attendre(Math.max(+r.headers.get("Retry-After")||0,600)*1000)}if(!r.ok)throw 0;return r.json()};
+const nom=s=>{const n=s.replace("USDT","");return MAT[n]||n};
+const fmt=v=>+v>=100?(+v).toFixed(2):(+v).toPrecision(4);
+const L=LightweightCharts,graphe=L.createChart($("g"),{autoSize:true,layout:{background:{color:"#ffffff"},textColor:"#66736f"},grid:{vertLines:{color:"#eef2f1"},horzLines:{color:"#eef2f1"}},timeScale:{timeVisible:true},crosshair:{mode:0}});
+const bougies=graphe.addCandlestickSeries({upColor:"#0f7a55",downColor:"#c4383f",borderVisible:false,wickUpColor:"#0f7a55",wickDownColor:"#c4383f"});
+const volume=graphe.addHistogramSeries({priceScaleId:"v",priceFormat:{type:"volume"},lastValueVisible:false,priceLineVisible:false});
+graphe.priceScale("v").applyOptions({scaleMargins:{top:.82,bottom:0}});
+const lignes=[["bb","#aab4b1"],["bh","#aab4b1"],["e50","#1f6f5b"],["e200","#b98a1d"]].map(([k,color])=>[k,graphe.addLineSeries({color,lineWidth:1,priceLineVisible:false,lastValueVisible:false})]);
+
+function analyser(k){
+const c=k.map(x=>({time:x[0]/1000,open:+x[1],high:+x[2],low:+x[3],close:+x[4],vol:+x[5]}));
+let g=0,p=0,a=c[0].close,b=a;
+c.forEach((v,i)=>{const d=i?v.close-c[i-1].close:0;g=(g*13+Math.max(d,0))/14;p=(p*13+Math.max(-d,0))/14;
+v.rsi=g+p?100*g/(g+p):50;a+=(v.close-a)*2/51;b+=(v.close-b)*2/201;v.e50=a;v.e200=b;
+const f=c.slice(Math.max(0,i-19),i+1).map(x=>x.close),m=f.reduce((s,x)=>s+x,0)/f.length,e=2*Math.sqrt(f.reduce((s,x)=>s+(x-m)**2,0)/f.length);
+v.bb=m-e;v.bh=m+e;v.etat=i>50&&v.close<v.bb&&v.rsi<30?"bas":i>50&&v.close>v.bh&&v.rsi>70?"haut":"normal";
+const t=c.slice(Math.max(1,i-13),i+1);v.atr=t.reduce((s,x,j)=>{const q=c[Math.max(0,i-t.length+j)].close;return s+Math.max(x.high,q)-Math.min(x.low,q)},0)/(t.length||1)});
+return c}
+
+function tester(c,sorte){const sens=sorte==="bas"?1:-1;let n=0,ok=0;
+for(let i=200;i<c.length-1;i++){const v=c[i];if(v.etat!==sorte||c[i-1].etat===sorte)continue;
+for(let k=i+1;k<c.length;k++){const w=c[k];
+if(sens*((sens>0?w.low:w.high)-v.close)<=-1.5*v.atr){n++;break}
+if(sens*((sens>0?w.high:w.low)-v.close)>=2*v.atr){n++;ok++;break}}}
+return n?`${n} signaux, ${Math.round(100*ok/n)} % ont atteint l'objectif`:"aucun signal"}
+
+function choisies(){const l=CATS[cat]?CATS[cat].split(" ").map(x=>tous.find(t=>t.symbol===x+"USDT")).filter(Boolean):tous.slice(0,40);
+const q=$("q").value.toUpperCase();return q?tous.filter(t=>(t.symbol+nom(t.symbol)).toUpperCase().includes(q)).slice(0,40):l}
+function afficher(){const miennes=Object.keys(demo.pos);
+if(filtre==="mes"){$("liste").innerHTML=`<p>Argent fictif disponible : <b>${demo.solde.toFixed(2)} €</b></p>`+(miennes.map(ligne).join("")||"<p>Aucun achat démo.</p>")+`<button data-z="1"><small>Recommencer à 1000 €</small></button>`;return}
+if(filtre==="bas"){const b=meilleurs.filter(x=>x.bon);$("liste").innerHTML=b.map(x=>`<button class="l" data-s="${x.s}"><b>${nom(x.s)}<br><small class="plus">Acheter en démo</small></b><span>${fmt(x.close)}</span><span>${x.note}/100</span></button>`).join("")||"<p>Ne rien acheter pour l'instant.</p>";return}
+if(filtre==="haut"){$("liste").innerHTML=miennes.map(ligne).join("")||"<p>Tu n'as rien à vendre : aucun achat en cours.</p>";return}
+const l=choisies().filter(t=>filtre==="tous"||signaux[t.symbol]===filtre);
+$("liste").innerHTML=l.map(t=>`<button class="l ${t.symbol===choix?"actif":""}" data-s="${t.symbol}"><b>${nom(t.symbol)}<br><small>${{bas:"Achat ?",haut:"Vente ?",normal:"Attendre"}[signaux[t.symbol]]||"..."}</small></b><span>${fmt(t.lastPrice)}</span><span class="${t.priceChangePercent<0?"moins":"plus"}">${(+t.priceChangePercent).toFixed(2)} %</span></button>`).join("")||(filtre==="bas"?"<p>Aucun achat à étudier en ce moment. Mieux vaut attendre.</p>":"<p>Rien pour ce filtre.</p>")}
+
+async function marche(){if(tous.length&&Date.now()-complet<(Date.now()-direct<30000?600000:60000)){
+if(Date.now()-metaux>60000){metaux=Date.now();try{const f=await(await fetch(FAPI+"ticker/24hr")).json();for(const t of f){const x=tous.find(y=>y.symbol===t.symbol);if(x&&MAT[t.symbol.replace("USDT","")])Object.assign(x,t)}}catch(e){}}porte();afficher();return}
+const r=await json("ticker/24hr");complet=Date.now();
+tous=r.filter(t=>t.symbol.endsWith("USDT")&&+t.count>0&&!/^(USDC|FDUSD|TUSD|USD1|EUR)USDT$/.test(t.symbol)).sort((a,b)=>b.quoteVolume-a.quoteVolume);
+try{const f=await(await fetch(FAPI+"ticker/24hr")).json();
+tous=tous.concat(f.filter(t=>MAT[t.symbol.replace("USDT","")]&&t.symbol.endsWith("USDT")&&+t.lastPrice>0))}catch(e){}
+$("statut").textContent=tous.length+" marchés, en direct";
+const eur=r.find(t=>t.symbol==="EURUSDT");if(eur)taux=+eur.lastPrice;porte();
+afficher()}
+
+async function detail(){const s=choix,u=unite;const c=analyser(await json(`klines?symbol=${s}&interval=${u}&limit=1000`));
+if(s!==choix||u!==unite)return;const v=c.at(-1);dernier={s,px:v.close,atr:v.atr};const prec=v.close>=100?2:Math.min(10,3-Math.floor(Math.log10(v.close)));
+const f={priceFormat:{type:"price",precision:prec,minMove:10**-prec}};
+bougies.applyOptions(f);bougies.setData(c);volume.setData(c.map(x=>({time:x.time,value:x.vol,color:x.close>=x.open?"#0f7a5555":"#c4383f55"})));
+lignes.forEach(([k,l])=>{l.applyOptions(f);l.setData(c.map(x=>({time:x.time,value:x[k]})))});
+bougies.setMarkers(c.filter((x,i)=>i&&x.etat!=="normal"&&c[i-1].etat!==x.etat).map(x=>x.etat==="bas"?{time:x.time,position:"belowBar",shape:"arrowUp",color:"#0f7a55",text:"Achat ?"}:{time:x.time,position:"aboveBar",shape:"arrowDown",color:"#c4383f",text:"Vente ?"}));
+if(recadrer){graphe.timeScale().setVisibleLogicalRange({from:880,to:1005});recadrer=false}
+const t=tous.find(x=>x.symbol===s),sens=v.etat==="bas"?1:-1;
+$("nom").textContent=nom(s);$("prix").textContent=fmt(v.close);
+if(t){$("var").textContent=(+t.priceChangePercent).toFixed(2)+" % sur 24 h";$("var").className=t.priceChangePercent<0?"moins":"plus"}
+$("conseil").className=v.etat;$("conseil").textContent=v.etat==="normal"?"ATTENDRE : pas d'occasion":`${sens>0?"ACHETER":"VENDRE"} ? Entrée ${fmt(v.close)} | Stop ${fmt(v.close-sens*1.5*v.atr)} | Objectif ${fmt(v.close+sens*2*v.atr)}`;
+$("infos").innerHTML=`<h2>Analyse</h2><p>Tendance : ${v.e50>v.e200?"haussière":"baissière"}</p><p>RSI : ${v.rsi.toFixed(0)}</p><p>Zone : ${fmt(v.bb)} à ${fmt(v.bh)}</p><h2>Test sur le passé</h2><p>Achats : ${tester(c,"bas")}</p><p>Ventes : ${tester(c,"haut")}</p><p>Sans les frais. Ne garantit rien.</p>`}
+
+async function scanner(){for(const t of choisies()){try{const v=analyser(await json(`klines?symbol=${t.symbol}&interval=15m&limit=250`)).at(-1),avant=signaux[t.symbol];
+signaux[t.symbol]=v.etat;if(!premier&&avant&&avant!==v.etat&&v.etat!=="normal")alerter(`${v.etat==="bas"?"Achat":"Vente"} à étudier : ${nom(t.symbol)} à ${fmt(v.close)}`)}catch(e){}}premier=false;afficher()}
+function alerter(m){if(!$("alertes").dataset.n){$("alertes").innerHTML="";$("alertes").dataset.n=1}
+$("alertes").insertAdjacentHTML("afterbegin",`<p>${new Date().toLocaleTimeString("fr")} : ${m}</p>`);
+if(!audio)return;const o=audio.createOscillator();o.connect(audio.destination);o.start();o.stop(audio.currentTime+.3);
+try{if(Notification.permission==="granted")new Notification(m)}catch(e){}}
+
+function barre(id,action){$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;[...$(id).children].forEach(x=>x.classList.toggle("actif",x===b));action(b.dataset.v)}}
+$("cats").innerHTML=Object.keys(CATS).map(k=>`<button data-v="${k}" class="${k===cat?"actif":""}">${k}</button>`).join("");
+barre("cats",v=>{cat=v;afficher();scanner()});barre("filtres",v=>{filtre=v;afficher()});barre("unites",v=>{unite=v;recadrer=true;detail()});
+$("q").oninput=afficher;
+$("liste").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b){choix=b.dataset.s;recadrer=true;afficher();detail()}});
+function etatTrade(){const p=demo.pos[choix],pret=dernier&&dernier.s===choix;let h=`Argent fictif disponible : ${demo.solde.toFixed(2)} €`;
+if(p&&pret){const v=valeur(choix,dernier.px),g=v-p.mise;h=`${sensDe(choix)>0?"▲ Hausse":"▼ Baisse"} · Mis : ${p.mise.toFixed(2)} € → maintenant ${v.toFixed(2)} € <span class="${g<0?"moins":"plus"}">(${g>=0?"+":""}${g.toFixed(2)} €)</span><br><small>${h}</small>`}
+$("suivi").innerHTML=h}
+setInterval(etatTrade,1000);
+function ouvrir(d){alert("La démo est gérée par GitHub.");return;if(!dernier||dernier.s!==choix)return;const{s,px,atr}=dernier,m=+$("montant").value;
+if(!(m>0&&m<=demo.solde)){alert("Montant impossible : il te reste "+demo.solde.toFixed(2)+" € fictifs.");return}
+if(demo.pos[s]&&sensDe(s)!==d){alert("Clôture d'abord ta position dans l'autre sens.");return}
+const a=demo.pos[s]||{qte:0,mise:0};a.sens=d;a.qte+=m*.999*taux/px;a.mise+=m;a.stop=px-d*1.5*atr;a.obj=px+d*2*atr;delete a.dit;demo.pos[s]=a;demo.solde-=m;sauver();porte();etatTrade()}
+$("achete").onclick=()=>ouvrir(1);$("vends").onclick=()=>ouvrir(-1);
+$("ferme").onclick=()=>{if(!demo.pos[choix])return;vendre(choix,1);histo.demo.length=0;sauver();porte();etatTrade();afficher()};
+$("liste").addEventListener("click",e=>{const b=e.target.closest("[data-x],[data-z]");if(!b)return;
+if(b.dataset.z){demo={solde:1000,pos:{}}}else vendre(b.dataset.x,1);sauver();afficher()});
+const nombre=q=>parseFloat((prompt(q)||"").replace(",","."));
+$("reel").onclick=()=>{const t=tous.find(x=>x.symbol===choix);if(!t)return;
+const qte=nombre(`Quelle quantité de ${nom(choix)} possèdes-tu ?`);if(!(qte>0))return;
+const mise=nombre("Combien d'euros as-tu payé au total ?");if(!(mise>0))return;
+demo.reel=demo.reel||{};demo.reel[choix]={qte,mise};sauver();porte()};
+function vendre(sym,part){return;const t=tous.find(x=>x.symbol===sym),p=demo.pos[sym];if(!t||!p)return;
+const recu=valeur(sym,+t.lastPrice)*part;demo.frais=(demo.frais||0)+p.mise*part*.002;if(p.c){const k=(demo.stats=demo.stats||{})[p.c]=demo.stats[p.c]||{n:0,ok:0,t:0},gn=recu-p.mise*part;k.n++;k.ok+=gn>0;k.t+=gn}(demo.journal=demo.journal||[]).unshift({c:p.c,t:Date.now(),h:new Date().toLocaleString("fr"),s:sym,recu,gain:recu-p.mise*part});
+demo.solde+=valeur(sym,+t.lastPrice)*part;if(part>=1)delete demo.pos[sym];else{p.qte*=1-part;p.mise*=1-part;delete p.dit}}
+function voir(sym){choix=sym;recadrer=true;vue("graph");afficher();detail()}
+$("porte").onclick=e=>{const b=e.target.closest("[data-x],[data-voir],[data-tout]");if(!b)return;const d=b.dataset;
+if(d.voir)return voir(d.voir);
+if(d.tout){if(!confirm("Vendre toutes tes cryptos de démo ?"))return;Object.keys(demo.pos).forEach(x=>vendre(x,1))}
+else if(d.c==="reel")delete demo.reel[d.x];else vendre(d.x,+d.part);
+histo.demo.length=0;histo.reel.length=0;sauver();porte();afficher()};
+
+const moy=a=>a.reduce((x,y)=>x+y,0)/(a.length||1);
+function noter(c){let a=c[0].close,b=a,sig=0;c.forEach((v,i)=>{a+=(v.close-a)*2/13;b+=(v.close-b)*2/27;sig+=(a-b-sig)*.2;
+const vol=moy(c.slice(Math.max(0,i-23),i+1).map(x=>x.vol)),avant=moy(c.slice(Math.max(0,i-119),Math.max(1,i-23)).map(x=>x.vol));
+const tests=[[25,v.close>v.e200,"au-dessus de sa moyenne longue"],[20,v.e50>v.e200,"tendance haussière"],[20,a-b>sig,"élan vers le haut"],
+[15,v.rsi>=40&&v.rsi<=65,"RSI équilibré"],[10,vol>avant,"volume en hausse"],[10,v.close<v.bh-(v.bh-v.bb)*.15,"pas trop haut"]];
+v.note=tests.reduce((x,t)=>x+(t[1]?t[0]:0),0);v.pourquoi=tests.filter(t=>t[1]).map(t=>t[2])});
+let n=0,ok=0;const res=[];for(let i=200;i<c.length-1;i++){const v=c[i];if(v.note<70||c[i-1].note>=70)continue;
+for(let k=i+1;k<c.length;k++){const bas=c[k].low<=v.close-1.5*v.atr;if(bas||c[k].high>=v.close+2*v.atr){const g=(bas?-1.5:2)*v.atr/v.close-.002;n++;ok+=g>0;res.push(g);break}}}
+return{...c.at(-1),gain:moy(res),recent:moy(res.slice(-Math.ceil(res.length/2))),n,taux:n?100*ok/n:0}}
+async function classer(){if(!tous.length){setTimeout(classer,2000);return}const res=[];
+for(const t of tous.filter(t=>!(Math.abs(t.lastPrice-1)<.02&&Math.abs(t.priceChangePercent)<1)).slice(0,50)){
+try{const c=analyser(await json(`klines?symbol=${t.symbol}&interval=1h&limit=1000`));if(c.length<500)continue;
+const x=noter(c);x.s=t.symbol;x.bon=x.note>=80&&x.n>=12&&x.gain>0&&x.recent>0;res.push(x)}catch(e){}}
+res.sort((a,b)=>b.bon-a.bon||b.note-a.note||b.taux-a.taux);
+$("quand").textContent=(res.some(x=>x.bon)?"Calculé à ":"Aucune ne remplit tous les critères, mieux vaut attendre. Calculé à ")+new Date().toLocaleTimeString("fr");
+meilleurs=res;piloter();accueil();
+setTimeout(classer,180000)}
+let meilleurs=[];
+function fonds(){let t=demo.solde;for(const k in demo.pos){const x=tous.find(y=>y.symbol===k);t+=x?valeur(k,+x.lastPrice):demo.pos[k].mise}return t}
+setInterval(()=>{const g=fonds()-(demo.depot??1000);$("fonds").innerHTML=`Fonds : ${fonds().toFixed(2)} € <span class="${g<0?"moins":"plus"}">(${g>=0?"+":""}${g.toFixed(2)} €)</span>`},1000);
+addEventListener("storage",e=>{if(e.key==="demo"&&e.newValue){demo=JSON.parse(e.newValue);porte();afficher();etatTrade()}});
+const courbe=[];
+function accueil(){const jr=demo.journal||[],depot=demo.depot??1000,total=fonds(),g=total-depot,ok=jr.filter(j=>j.gain>0).length,n=Object.keys(demo.pos).length;
+courbe.push(total);if(courbe.length>150)courbe.shift();const mn=Math.min(...courbe),mx=Math.max(...courbe);
+const pts=courbe.map((v,i)=>`${i*600/Math.max(1,courbe.length-1)},${65-(v-mn)*55/(mx-mn||1)}`).join(" ");
+$("cartes").innerHTML=`<div class="solde"><small>Simulation · argent fictif</small><strong>${total.toFixed(2)} €</strong><span class="${g<0?"moins":"plus"}">${g>=0?"+":""}${g.toFixed(2)} €</span>
+<svg viewBox="0 0 600 70" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#5eead4" stroke-width="2.5"/></svg>
+<button class="gros ${demo.pilote?"on":""}" data-pilote="1">${demo.pilote?"Arrêter le bot":"Démarrer le bot"}</button>
+<p>${demo.pilote?"Le bot surveille le marché. Il attend les bonnes occasions.":"Le bot est à l'arrêt."}</p></div>
+<div class="tuiles"><div>Positions<b>${n}</b></div><div>Gagnantes<b>${jr.length?Math.round(100*ok/jr.length)+" %":"–"}</b></div><div>Frais payés<b>${(demo.frais||0).toFixed(2)} €</b></div></div>
+<div class="bloc"><h2>Dernières ventes</h2>${jr.slice(0,5).map(j=>`<p><span>${nom(j.s)}</span><span class="${j.gain<0?"moins":"plus"}">${j.gain>=0?"+":""}${j.gain.toFixed(2)} €</span></p>`).join("")||"<p>Aucune pour l'instant.</p>"}
+<button data-zero="1">Remettre la démo à 1000 €</button></div>`}
+setInterval(()=>{if(document.body.className==="reco"&&tous.length)accueil()},2000);
+function piloter(){demo.mini=false;if(!demo.pilote)return;if(fonds()<demo.ref-20){demo.pilote=false;sauver();alerter("Bot arrêté : 20 € de perte atteints");return}const top=tous.slice(0,100);if(top.filter(t=>+t.priceChangePercent>0).length<40*top.length/100)return;
+for(const x of meilleurs.filter(x=>x.bon)){const t=tous.find(y=>y.symbol===x.s),m=Math.min(50,demo.solde);
+if(!t||m<10||demo.pos[x.s]||Object.keys(demo.pos).length>=5||(demo.journal||[]).some(j=>j.s===x.s&&Date.now()-j.t<216e5))continue;
+const px=+t.lastPrice;demo.pos[x.s]={sens:1,qte:m*.999*taux/px,mise:m,stop:px-1.5*x.atr,obj:px+2*x.atr};demo.solde-=m;sauver();alerter("Robot (démo) : achat de "+nom(x.s)+" pour "+m.toFixed(0)+" €")}porte()}
+let avant={};
+// mini transactions : 10 € sur ce qui vient de monter, sortie à +0,6 %, -0,6 % ou après 10 minutes
+function mini(){return;const top=tous.slice(0,150);
+for(const s in demo.pos){const a=demo.pos[s];if(a.mini&&(!demo.mini||Date.now()-a.t>18e4))vendre(s,1)}
+if(demo.mini&&Date.now()-direct<30000){let n=0;for(const t of top){const p=+t.lastPrice,q=avant[t.symbol];
+if(n<20&&q&&p>q*1.0001&&!demo.pos[t.symbol]&&demo.solde>=10&&Object.keys(demo.pos).length<100&&!/^(USDC|U|FDUSD)USDT$/.test(t.symbol)){
+demo.pos[t.symbol]={sens:1,mini:true,t:Date.now(),qte:10*.999*taux/p,mise:10,stop:p*.994,obj:p*1.006};demo.solde-=10;n++}}}
+for(const t of top)avant[t.symbol]=+t.lastPrice;if(demo.journal)demo.journal.length=Math.min(demo.journal.length,500);sauver();porte();accueil()}
+setInterval(()=>{if(tous.length&&(demo.mini||Object.values(demo.pos).some(a=>a.mini)))mini()},2000);
+function vue(v){document.body.className=v;[...$("onglets").children].forEach(b=>b.classList.toggle("actif",b.dataset.v===v))}
+barre("onglets",vue);vue("reco");
+$("cartes").onclick=e=>{if(e.target.closest("[data-zero]")){if(confirm("Effacer la démo et repartir à 1000 € ?")){demo={solde:1000,pos:{}};courbe.length=0;sauver();porte();accueil()}return}
+if(e.target.closest("[data-pilote]"))demo.ref=fonds();const bq=e.target.closest("[data-banque]");if(bq){const d=+bq.dataset.banque,m=parseFloat((prompt(d>0?"Montant fictif à déposer (€)":"Montant fictif à retirer (€)","100")||"").replace(",","."));
+if(m>0&&(d>0||m<=demo.solde)){demo.depot=(demo.depot??1000)+d*m;demo.solde+=d*m;sauver();accueil();porte()}return}if(e.target.closest("[data-mini]")){demo.mini=!demo.mini;if(demo.mini)demo.auto=true;sauver();accueil();return}if(e.target.closest("[data-pilote]")){demo.pilote=!demo.pilote;if(demo.pilote)demo.auto=true;sauver();piloter();accueil();return}const b=e.target.closest("[data-s]");if(b){choix=b.dataset.s;recadrer=true;vue("graph");afficher();detail()}};
+classer();
+function humeur(){if(!tous.length)return;const b=tous.find(t=>t.symbol==="BTCUSDT"),top=tous.slice(0,100),h=top.filter(t=>+t.priceChangePercent>0).length;
+$("marche").innerHTML=`<div>Bitcoin sur 24 h<b class="${b.priceChangePercent<0?"moins":"plus"}">${(+b.priceChangePercent).toFixed(2)} %</b></div><div>En hausse (top 100)<b>${h} %</b></div><div>Climat du marché<b class="${h<40?"moins":h>60?"plus":""}">${h<40?"Défavorable":h>60?"Favorable":"Mitigé"}</b></div>`+`<div style="flex:1;min-width:260px"><span class="plus">▲ ${h} en hausse</span><span class="moins" style="float:right">${top.length-h} en baisse ▼</span><div style="height:10px;border-radius:5px;margin-top:10px;background:linear-gradient(90deg,#22c58b ${h*100/top.length}%,#f6566a 0)"></div></div>`}
+setInterval(humeur,3000);
+graphe.applyOptions({layout:{background:{color:"#0c1016"},textColor:"#8d98aa"},grid:{vertLines:{color:"#161d29"},horzLines:{color:"#161d29"}}});
+$("porte").addEventListener("change",e=>{if(e.target.dataset.auto){demo.auto=e.target.checked;sauver()}});
+function flux(){const w=new WebSocket("wss://data-stream.binance.vision/ws/!miniTicker@arr");
+w.onmessage=e=>{direct=Date.now();const m=new Map(tous.map(t=>[t.symbol,t]));for(const x of JSON.parse(e.data)){const t=m.get(x.s);if(t&&!MAT[x.s.replace("USDT","")]){t.lastPrice=x.c;t.priceChangePercent=(x.c/x.o-1)*100;t.highPrice=x.h;t.lowPrice=x.l}
+if(x.s==="EURUSDT")taux=+x.c}auto()};w.onclose=()=>setTimeout(flux,15000)}
+flux();
+graphe.applyOptions({layout:{background:{color:"#10141d"},textColor:"#8d98ab"},grid:{vertLines:{color:"#1a2030"},horzLines:{color:"#1a2030"}}});
+document.querySelector("aside").prepend($("trade"));
+const erreur=()=>$("statut").textContent=Date.now()<pause?"Binance demande une pause, reprise à "+new Date(pause).toLocaleTimeString("fr"):"Connexion aux prix impossible, nouvel essai...";
+async function tour(){try{await marche();await detail()}catch(e){erreur()}setTimeout(tour,document.hidden?60000:10000)}
+async function veille(){if(tous.length)await scanner();setTimeout(veille,tous.length?60000:2000)}
+tour();veille();
+</script>
+<script>
+let fav=[],alarmes=[],peur=null;try{fav=JSON.parse(localStorage.getItem("fav"))||[];alarmes=JSON.parse(localStorage.getItem("alarmes"))||[]}catch(e){}
+const garder=()=>{try{localStorage.setItem("fav",JSON.stringify(fav));localStorage.setItem("alarmes",JSON.stringify(alarmes))}catch(e){}};
+const majFav=()=>CATS.Favoris=fav.map(x=>x.replace("USDT","")).join(" ")||"AUCUN";majFav();
+$("cats").insertAdjacentHTML("beforeend",'<button data-v="Favoris">★ Favoris</button>');
+async function indice(){try{const r=await(await fetch("https://api.alternative.me/fng/?limit=1")).json();peur=+r.data[0].value}catch(e){}}indice();setInterval(indice,36e5);
+function radar(){const top=tous.filter(t=>!MAT[t.symbol.replace("USDT","")]&&!/^(USDC|U|FDUSD|EUR)USDT$/.test(t.symbol));
+const tri=[...top.slice(0,150)].sort((a,b)=>b.priceChangePercent-a.priceChangePercent);
+const ligne=t=>`<p><button data-voir="${t.symbol}">${nom(t.symbol)}</button> <span class="${t.priceChangePercent<0?"moins":"plus"}">${(+t.priceChangePercent).toFixed(2)} %</span></p>`;
+$("plus").innerHTML=`<div class="graf" id="humeur"><h2>Peur ou avidité du marché</h2>${peur===null?"<p>Indisponible pour l'instant.</p>":`<b>${peur}/100</b> ${peur<25?"Peur extrême":peur<45?"Peur":peur<56?"Neutre":peur<76?"Avidité":"Avidité extrême"}<div class="echelle"><i style="left:${peur}%"></i></div><p>Source : alternative.me</p>`}</div>
+<div class="graf"><h2>Carte du marché (24 h)</h2><div class="carreaux">${top.slice(0,40).map(t=>{const v=+t.priceChangePercent,f=Math.min(1,Math.abs(v)/8);return`<button data-voir="${t.symbol}" style="background:${v<0?`hsl(350 65% ${62-f*22}%)`:`hsl(155 70% ${38-f*14}%)`}">${nom(t.symbol)}<br>${v.toFixed(1)} %</button>`}).join("")}</div></div>
+<div class="deux"><div class="graf"><h2>Plus fortes hausses</h2>${tri.slice(0,5).map(ligne).join("")}</div><div class="graf"><h2>Plus fortes baisses</h2>${tri.slice(-5).reverse().map(ligne).join("")}</div>
+<div class="graf"><h2>Mes alertes de prix</h2>${alarmes.map((a,i)=>`<p>${nom(a.s)} ${a.haut?"monte à":"descend à"} ${a.prix} <button data-suppr="${i}">✕</button></p>`).join("")||"<p>Aucune. Crée-en une depuis Trader.</p>"}</div></div>`}
+$("plus").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.voir)voir(b.dataset.voir);if(b.dataset.suppr){alarmes.splice(+b.dataset.suppr,1);garder();radar()}};
+$("onglets").addEventListener("click",e=>{if(e.target.dataset.v==="plus")radar()});
+$("etoile").onclick=()=>{fav=fav.includes(choix)?fav.filter(x=>x!==choix):[...fav,choix];majFav();garder();afficher()};
+$("alarme").onclick=()=>{const t=tous.find(x=>x.symbol===choix);if(!t)return;const p=parseFloat((prompt(`Me prévenir quand ${nom(choix)} atteint quel prix ? (actuel : ${fmt(t.lastPrice)})`)||"").replace(",","."));
+if(p>0){alarmes.push({s:choix,prix:p,haut:p>+t.lastPrice});garder();alerter("Alerte créée pour "+nom(choix)+" à "+p)}};
+setInterval(()=>{$("etoile").textContent=fav.includes(choix)?"★ Favori":"☆ Favori";
+alarmes=alarmes.filter(a=>{const t=tous.find(x=>x.symbol===a.s);if(t&&(a.haut?+t.lastPrice>=a.prix:+t.lastPrice<=a.prix)){alerter(nom(a.s)+" a atteint "+a.prix);garder();return false}return true})},1000);
+setInterval(()=>{if(document.body.className==="plus")radar()},5000);
+</script>
+<script>
+const hist={},CERVEAUX={
+Fonceur:{txt:"Achète ce qui monte vite",obj:.006,stop:.004,max:18e4,veut:(h,t)=>h.at(-1)>h.at(-6)*1.002},
+Rebond:{txt:"Achète après une chute qui se retourne",obj:.007,stop:.005,max:3e5,veut:h=>h.at(-2)<h[0]*.996&&h.at(-1)>h.at(-2)*1.0005},
+Tendance:{txt:"Suit les hausses de la journée",obj:.012,stop:.008,max:9e5,veut:(h,t)=>+t.priceChangePercent>3&&h.at(-1)>h[0]*1.001},
+Analyste:{txt:"Achète les cryptos validées par l'analyse",obj:.02,stop:.012,max:36e5,veut:(h,t)=>meilleurs.some(x=>x.bon&&x.s===t.symbol)}};
+const repos=n=>{const k=(demo.stats||{})[n];if(!k)return false;if(k.fin){if(Date.now()<k.fin)return true;Object.assign(k,{n:0,ok:0,t:0,fin:0});dire("Chef : "+n+" reprend le travail");return false}
+if(k.n>=30&&k.t<-3){k.fin=Date.now()+36e5;dire("Chef : "+n+" au repos pendant 1 h");return true}return false};
+const fil=[],dire=m=>{fil.unshift(new Date().toLocaleTimeString("fr")+"  "+m);fil.length=Math.min(fil.length,8)};
+const mise=n=>{const k=(demo.stats||{})[n];return !k||k.n<10?10:k.t>0?20:5};
+const engage=()=>Object.values(demo.pos).reduce((t,a)=>t+a.mise,0);
+// empêche l'écran de se mettre en veille pendant que le bot tourne
+const veiller=()=>{if(demo.pilote&&!document.hidden&&navigator.wakeLock)navigator.wakeLock.request("screen").catch(()=>{})};
+document.addEventListener("visibilitychange",veiller);document.addEventListener("click",()=>setTimeout(veiller,100));
+piloter=()=>{};const repit={};
+setInterval(()=>{if(!tous.length||Date.now()-direct>30000)return;const top=tous.slice(0,150).filter(t=>!MAT[t.symbol.replace("USDT","")]&&!/^(USDC|U|FDUSD|EUR|USD1)USDT$/.test(t.symbol));
+for(const t of top){const h=hist[t.symbol]=hist[t.symbol]||[];h.push(+t.lastPrice);if(h.length>20)h.shift()}
+return;if(fonds()<(demo.ref??fonds())-20){demo.pilote=false;sauver();alerter("Chef : tout est arrêté, 20 € de perte atteints");return}
+for(const[nomc,c]of Object.entries(CERVEAUX)){if(repos(nomc))continue;let pris=Object.values(demo.pos).filter(a=>a.c===nomc).length,neuf=0;
+for(const t of top){const h=hist[t.symbol],s=t.symbol;const m=mise(nomc);if(pris>=15||neuf>=4||demo.solde<m||engage()+m>.4*fonds())break;
+if(h.length<8||demo.pos[s]||Date.now()-(repit[s]||0)<6e4||!c.veut(h,t))continue;const p=+t.lastPrice;
+demo.pos[s]={c:nomc,sens:1,t:Date.now(),max:c.max,mise:m,qte:m*.999*taux/p,obj:p*(1+c.obj),stop:p*(1-c.stop)};demo.solde-=m;dire(""+nomc+" achète "+nom(s)+" ("+m+" €)");repit[s]=Date.now();pris++;neuf++}}
+sauver()},1000);
+const base=accueil;accueil=()=>{base();const vivant=Date.now()-direct<30000;
+$("cartes").querySelector(".tuiles").insertAdjacentHTML("afterend",'<div class="bloc"><h2>Écosystème</h2>'+[["Éclaireur",vivant?"surveille "+Math.min(150,tous.length)+" marchés":"attend le flux des prix"],["Banquier","mise 5, 10 ou 20 € selon les résultats"],["Gardien",engage().toFixed(0)+" € engagés, maximum "+(.4*fonds()).toFixed(0)+" €"],["Chef",demo.pilote?"les bots travaillent":"tout est à l’arrêt"]].map(x=>`<p><b>${x[0]}</b><span>${x[1]}</span></p>`).join("")+fil.map(x=>`<p><small>${x}</small></p>`).join("")+"</div>");
+$("cartes").querySelector(".tuiles").insertAdjacentHTML("afterend",'<div class="bloc"><h2>Les cerveaux</h2>'+Object.entries(CERVEAUX).map(([n,c])=>{const k=(demo.stats||{})[n]||{n:0,ok:0,t:0};
+return `<p><span><b>${n}</b> ${repos(n)?"mis au repos":""}<br><small>${c.txt} · ${k.n} ventes${k.n?", "+Math.round(100*k.ok/k.n)+" % gagnantes":""}</small></span><span class="${k.t<0?"moins":"plus"}">${k.t>=0?"+":""}${k.t.toFixed(2)} €</span></p>`}).join("")+"</div>")};
+</script>
+<script>
+CERVEAUX.Patient={txt:"Attend une hausse lente et régulière",obj:.015,stop:.01,max:18e5,veut:h=>h.length>=20&&h[19]>h[10]&&h[10]>h[0]};
+const MODELES={...CERVEAUX};
+const embaucher=x=>CERVEAUX[x.n]={txt:"Recrue formée sur "+x.base,obj:x.obj,stop:x.stop,max:x.max,veut:MODELES[x.base].veut,base:x.base};
+(demo.recrues||[]).forEach(embaucher);(demo.vires||[]).forEach(n=>delete CERVEAUX[n]);
+// Recrutement : toutes les 5 minutes, le pire trader qui perd est remplacé par une variante du meilleur
+function recruter(){return;const st=demo.stats||{},noms=Object.keys(CERVEAUX),juges=noms.filter(n=>st[n]&&st[n].n>=20),pire=juges.filter(n=>st[n].t<-1).sort((a,b)=>st[a].t-st[b].t)[0];
+if(!pire||!demo.pilote)return;const top=[...juges].sort((a,b)=>st[b].t-st[a].t)[0],m=CERVEAUX[top],v=x=>x*(.8+Math.random()*.4);
+demo.num=(demo.num||0)+1;const x={n:"Recrue "+demo.num,base:m.base||top,obj:v(m.obj),stop:v(m.stop),max:v(m.max)};
+delete CERVEAUX[pire];(demo.vires=demo.vires||[]).push(pire);demo.recrues=[...(demo.recrues||[]),x].filter(y=>!demo.vires.includes(y.n));embaucher(x);sauver();dire("‍Recrutement : "+pire+" remercié, "+x.n+" embauché")}
+setInterval(recruter,3e5);
+function services(){const top=tous.slice(0,100),tri=[...top].sort((a,b)=>b.priceChangePercent-a.priceChangePercent),st=demo.stats||{},noms=Object.keys(CERVEAUX),up=top.filter(t=>+t.priceChangePercent>0).length,pos=Object.values(demo.pos),
+classe=[...noms].sort((a,b)=>(st[b]?.t||0)-(st[a]?.t||0)),g=fonds()-(demo.depot??1000),vivant=Date.now()-direct<30000,jr=demo.journal||[],n=t=>t?nom(t.symbol):"–";
+return{"Recherche":[["Momentum",n(tri[0])+" mène"],["Creux",n(tri.at(-1))+" chute le plus"],["Volume",n(top[0])+" le plus échangé"],["Climat",up+" % en hausse"],["Analyse",meilleurs.filter(x=>x.bon).length+" crypto(s) validée(s)"]],
+"Trading":noms.map(k=>[k,pos.filter(a=>a.c===k).length+" pos. · "+(st[k]?.t||0).toFixed(2)+" €"]),
+"Gestion crypto":[["Portefeuille",pos.length+" positions"],["Engagé",engage().toFixed(0)+" €"],["Sorties","gain, limite ou délai"],["Favoris",fav.length+" suivi(s)"],["Alertes",alarmes.length+" active(s)"]],
+"‍Recrutement":[["Évaluateur","juge après 20 ventes"],["Licencieur",(demo.vires||[]).length+" remplacé(s)"],["Recruteur",(demo.num||0)+" recrue(s) créée(s)"],["Formateur",classe[0]+" sert de modèle"],["Archiviste",noms.length+" traders en poste"]],
+"Risque":[["Plafond","40 % du capital"],["Frein","arrêt à 20 € de perte"],["Doublons","1 position par crypto"],["Calme","60 s avant de racheter"],["Repos",noms.filter(repos).length+" au repos"]],
+"Banque":[["Caissier",demo.solde.toFixed(2)+" € libres"],["Comptable",(demo.frais||0).toFixed(2)+" € de frais"],["Bilan",(g>=0?"+":"")+g.toFixed(2)+" €"],["Primes",classe[0]+" en tête"],["Historien",jr.length+" ventes notées"]],
+"Maintenance":[["Flux",vivant?"prix en direct":"en attente"],["Sauvegarde","sur ce PC"],["Anti-blocage","peu de requêtes"],["Écran",navigator.wakeLock?"reste allumé":"à surveiller"],["Chef",demo.pilote?"équipe au travail":"équipe à l’arrêt"]]}}
+function voirAgents(){const sv=services();$("agents").innerHTML='<div class="services">'+Object.entries(sv).map(([t,l])=>`<div class="graf"><h2>${t} · ${l.length} agents</h2>${l.map(x=>`<p><b>${x[0]}</b><span>${x[1]}</span></p>`).join("")}</div>`).join("")+"</div>"}
+$("onglets").addEventListener("click",e=>{if(e.target.dataset.v==="agents")voirAgents()});setInterval(()=>{if(document.body.className==="agents")voirAgents()},3000);
+</script>
+<script>
+for(const k in CERVEAUX)delete CERVEAUX[k];CERVEAUX.PDG={txt:"Copie les meilleurs employés avec l’argent fictif",veut:()=>false};
+const STYLES=["Fonceurs","Rebond","Tendance","Patients","Scalpeurs","Casseurs","Chasseurs de creux","Réguliers"],REG=Object.assign({mise:10,part:40,perte:20,off:[]},demo.reg),hasard=(a,b)=>a+Math.random()*(b-a);
+const creer=(i,m)=>({i,st:m?m.st:i%8,seuil:(m?m.seuil:hasard(.0008,.006))*hasard(.85,1.15),obj:(m?m.obj:hasard(.004,.025))*hasard(.85,1.15),stop:(m?m.stop:hasard(.003,.015))*hasard(.85,1.15),max:(m?m.max:hasard(12e4,18e5))*hasard(.85,1.15),n:0,ok:0,t:0,pos:null});
+const bots=Array.from({length:25000},(_,i)=>creer(i));let elite=new Set(),vires=0,decisions=0;
+const note=b=>{if(b.n<10)return -1;if(!b.ex){if(b.t<=0)return -1;b.ex={n:b.n,t:b.t}}const n=b.n-b.ex.n;if(n<10)return -1;const m=(b.t-b.ex.t)/n;return m>0?m:-1};
+setInterval(()=>{return;const liste=tous.slice(0,150).filter(t=>hist[t.symbol]?.length>=20&&!MAT[t.symbol.replace("USDT","")]&&!/^(USDC|U|FDUSD|EUR|USD1)USDT$/.test(t.symbol));if(!liste.length)return;
+const prix=new Map(liste.map(t=>[t.symbol,+t.lastPrice]));
+for(const b of bots){if(!b.pos&&REG.off.includes(b.st))continue;decisions++;const q=b.pos;
+if(q){const p=prix.get(q.s);if(!p)continue;const v=p/q.e-1;if(v>=b.obj||v<=-b.stop||Date.now()-q.t>b.max){const g=v-.002;b.n++;b.ok+=g>0;b.t+=g;b.pos=null}continue}
+for(let k=0;k<3;k++){const t=liste[Math.random()*liste.length|0],h=hist[t.symbol],p=h[19],m=p/h[14]-1;
+if([()=>m>b.seuil,()=>h[18]/h[0]-1<-b.seuil*2&&p>h[18],()=>+t.priceChangePercent>3&&m>b.seuil/2,()=>p/h[0]-1>b.seuil&&h[10]>h[0],()=>m>b.seuil/3&&p>h[18],()=>p>Math.max(...h.slice(0,19))*(1+b.seuil/3),()=>+t.priceChangePercent<-3&&m>b.seuil/2,()=>p>h[13]&&h[13]>h[6]&&h[6]>h[0]][b.st]()){b.pos={s:t.symbol,e:p,t:Date.now()};
+if(elite.has(b.i)&&demo.pilote&&!demo.pos[t.symbol]&&demo.solde>=REG.mise&&engage()+REG.mise<=REG.part/100*fonds()&&fonds()>=(demo.ref??fonds())-REG.perte){demo.pos[t.symbol]={c:"PDG",sens:1,t:Date.now(),max:b.max,mise:REG.mise,qte:REG.mise*.999*taux/p,obj:p*(1+b.obj),stop:p*(1-b.stop)};demo.solde-=REG.mise;dire("PDG copie l’employé n°"+b.i+" sur "+nom(t.symbol));sauver()}break}}}},1000);
+// Gérants et PDG : toutes les 30 s ils choisissent les 10 meilleurs et remplacent les plus mauvais
+setInterval(()=>{const tri=[...bots].sort((a,b)=>note(b)-note(a));elite=new Set(tri.filter(b=>note(b)>0&&!REG.off.includes(b.st)).slice(0,20).map(b=>b.i));
+for(const b of bots.filter(b=>b.n>=15&&b.t<0&&!b.pos).sort((a,b)=>note(a)-note(b)).slice(0,500)){bots[b.i]=creer(b.i,note(tri[0])>0?tri[Math.random()*10|0]:null);vires++}},30000);
+function voirEnt(){const juges=bots.filter(b=>b.n>=15),verts=juges.filter(b=>b.t>0).length,tri=[...bots].sort((a,b)=>note(b)-note(a)).filter(b=>elite.has(b.i)),k=(demo.stats||{}).PDG||{n:0,t:0};
+const ligne=(a,b)=>`<p><b>${a}</b><span>${b}</span></p>`;
+$("rapport").innerHTML=`<div class="services"><div class="graf"><h2>PDG</h2>${ligne("Argent fictif",fonds().toFixed(2)+" €")}${ligne("Ventes copiées",k.n)}${ligne("Résultat réalisé",k.t.toFixed(2)+" €")}${ligne("Employés copiés",elite.size||"aucun pour l’instant")}</div>
+<div class="graf"><h2>‍Gérants</h2>${STYLES.map((n,i)=>{const e=bots.filter(b=>b.st===i),v=e.reduce((a,b)=>a+b.n,0);return ligne(n+" ("+e.length+")"+(REG.off.includes(i)?" ⏸":""),v?(100*e.reduce((a,b)=>a+b.t,0)/v).toFixed(3)+" % par vente":"en formation")}).join("")}</div>
+<div class="graf"><h2>Sous-traitants</h2>${ligne("Prix",Date.now()-direct<30000?"flux en direct":"en attente")}${ligne("Analyse",meilleurs.filter(x=>x.bon).length+" validée(s)")}${ligne("Décisions traitées",decisions.toLocaleString("fr"))}${ligne("Remplacés",vires)}</div>
+<div class="graf"><h2>Meilleurs employés</h2>${tri.slice(0,5).map(b=>ligne("n°"+b.i+" · "+STYLES[b.st],b.n+" ventes, "+(100*b.t/b.n).toFixed(2)+" %/vente")).join("")||"<p>Personne ne gagne encore.</p>"}</div></div>
+<div class="graf" style="max-width:1200px;margin:14px auto"><h2>25 000 employés · ${verts} en gain sur ${juges.length} évalués</h2><p>En formation : ${bots.filter(b=>b.n<10).length.toLocaleString("fr")} · Formés (10 ventes ou plus) : ${bots.filter(b=>b.n>=10).length.toLocaleString("fr")} · Certifiés gagnants : ${bots.filter(b=>note(b)>0).length.toLocaleString("fr")}</p><p>Formateurs : les réglages des meilleurs sont transmis aux nouvelles recrues. Recruteurs : ${vires.toLocaleString("fr")} remplacements.</p></div>`}
+const regler=()=>{demo.reg=REG;sauver()};
+function gestion(){const champ=(k,t,min,max)=>`<label>${t} <input type="number" data-r="${k}" min="${min}" max="${max}" value="${REG[k]}" style="width:90px;margin:4px 14px 4px 4px"></label>`;
+$("gestion").innerHTML=`<h2>Poste de commande</h2><button class="cmd" data-a="marche">${demo.pilote?"Fermer l’entreprise":"Ouvrir l’entreprise"}</button><button class="cmd" data-a="virer">Licencier les perdants</button>
+<div>${champ("mise","Mise par achat (€)",5,100)}${champ("part","Argent engagé max (%)",5,80)}${champ("perte","Arrêt après perte (€)",5,200)}</div><h2>Métiers (clic pour activer ou mettre en pause)</h2>${STYLES.map((n,i)=>`<button class="cmd ${REG.off.includes(i)?"":"actif"}" data-m="${i}">${n}</button>`).join("")}`}
+$("gestion").onclick=e=>{const d=e.target.dataset;
+if(d.a==="marche"){demo.pilote=!demo.pilote;demo.ref=fonds();regler();gestion()}
+if(d.a==="virer"){let k=0;for(const b of bots)if(b.n>=5&&b.t<0){bots[b.i]=creer(b.i);bots[b.i].st=b.st;k++}vires+=k;alerter(k+" employés remplacés");voirEnt()}
+if(d.m!==undefined){const i=+d.m;REG.off=REG.off.includes(i)?REG.off.filter(x=>x!==i):[...REG.off,i];regler();gestion();voirEnt()}};
+$("gestion").onchange=e=>{const i=e.target,k=i.dataset.r;if(!k)return;REG[k]=Math.min(+i.max,Math.max(+i.min,+i.value||+i.min));i.value=REG[k];regler()};
+$("onglets").addEventListener("click",e=>{if(e.target.dataset.v==="ent"){gestion();voirEnt()}});setInterval(()=>{if(document.body.className==="ent")voirEnt()},3000);
+</script>
+<script>
+// Direction automatique : le PDG et ses suppléants règlent l'entreprise seuls, toutes les minutes
+const decisionsPDG=[],noter2=m=>{decisionsPDG.unshift(new Date().toLocaleTimeString("fr")+" · "+m);decisionsPDG.length=Math.min(decisionsPDG.length,8)},pauses={};
+if(demo.pilote===undefined){demo.pilote=true;demo.ref=demo.solde;sauver()}
+function diriger(){return;if(REG.manuel||!demo.pilote||!tous.length)return;
+STYLES.forEach((n,i)=>{const e=bots.filter(b=>b.st===i),v=e.reduce((a,b)=>a+b.n,0),g=e.reduce((a,b)=>a+b.t,0),off=REG.off.includes(i);
+if(!off&&v>=100&&g<0&&REG.off.length<STYLES.length-2){REG.off.push(i);pauses[i]=Date.now();noter2("Directeur des métiers : "+n+" mis en pause (perdant)")}
+else if(off&&Date.now()-(pauses[i]=pauses[i]||Date.now())>18e5){REG.off=REG.off.filter(x=>x!==i);delete pauses[i];for(const b of e){b.n=0;b.ok=0;b.t=0}noter2("Directeur des métiers : "+n+" réessayé")}});
+const res=(demo.stats?.PDG?.t)||0,mise=res<-2?5:10,top=tous.slice(0,100),part=top.filter(t=>+t.priceChangePercent>0).length<.4*top.length?20:40;
+if(mise!==REG.mise){REG.mise=mise;noter2("Directeur financier : mise à "+mise+" €")}
+if(part!==REG.part){REG.part=part;noter2("Directeur des risques : argent engagé limité à "+part+" %")}
+demo.reg=REG;sauver()}
+setInterval(diriger,6e4);
+const rapportBase=voirEnt;voirEnt=()=>{rapportBase();$("rapport").insertAdjacentHTML("afterbegin",'<div class="graf" style="max-width:1200px;margin:0 auto 14px"><h2>Direction automatique</h2>'+(decisionsPDG.map(x=>`<p>${x}</p>`).join("")||"<p>Les directeurs attendent assez de résultats avant de décider.</p>")+"</div>")};
+</script>
+<script>
+setInterval(()=>{const p=$("cartes").querySelector("#etat-bot");if(p)p.textContent=derniere?"Dernier passage GitHub : "+new Date(derniere).toLocaleString("fr"):"En attente de GitHub…";return;
+const chauffe=Math.max(...Object.values(hist).map(h=>h.length),0),v=bots.reduce((a,b)=>a+b.n,0),ouv=bots.filter(b=>b.pos).length;
+p.textContent=Date.now()-direct>30000?"En attente des prix en direct…":chauffe<20?`Préparation : ${Math.round(chauffe*5)} %`:`${ouv} employés en position à blanc · ${v} ventes d'entraînement · ${elite.size?"le PDG copie "+elite.size+" employés":"le PDG attend un employé gagnant"}`},500);
+</script>
+<script>
+let recus=0,branche=false;
+function rapide(){if(!tous.length){setTimeout(rapide,1000);return}if(branche)return;branche=true;
+const suivis=tous.filter(t=>!MAT[t.symbol.replace("USDT","")]).slice(0,150),par=new Map(suivis.map(t=>[t.symbol,t]));
+const w=new WebSocket("wss://data-stream.binance.vision/stream?streams="+suivis.map(t=>encodeURIComponent(t.symbol.toLowerCase())+"@aggTrade").join("/"));
+w.onmessage=e=>{const d=JSON.parse(e.data).data;if(!d)return;recus++;direct=Date.now();const t=par.get(d.s)&&tous.find(x=>x.symbol===d.s);if(t)t.lastPrice=d.p};
+w.onclose=()=>{branche=false;setTimeout(rapide,30000)}}
+rapide();setInterval(()=>{$("debit").textContent=recus+" données/s";recus=0},1000);
+</script>
+<script>
+try{for(const x of JSON.parse(localStorage.getItem("formes"))||[]){bots[x.i]={...x,pos:null}}}catch(e){}
+setInterval(()=>{try{localStorage.setItem("formes",JSON.stringify([...bots].sort((a,b)=>note(b)-note(a)).slice(0,500).filter(b=>note(b)>0).map(({pos,...x})=>x)))}catch(e){}},3e4);
+</script>
+<script>
+// nouvel accueil : le capital à gauche, l'équipe d'élite à droite
+accueil=()=>{const jr=demo.journal||[],total=fonds(),g=total-(demo.depot??1000),etat=$("etat-bot")?.textContent||"Préparation…",
+equipe=bots.filter(b=>note(b)>0).sort((a,b)=>note(b)-note(a)).slice(0,20),formes=bots.filter(b=>b.n>=10).length,sg=v=>(v>=0?"+":"")+v.toFixed(2);
+$("cartes").innerHTML=`<div class="tableau"><div><div class="boite"><small>Capital fictif</small><strong>${total.toFixed(2)} €</strong><span class="${g<0?"moins":"plus"}">${sg(g)} €</span>
+<p id="etat-bot">${etat}</p><button class="principal" data-pilote="1">${demo.pilote?"Arrêter":"Démarrer"}</button></div>
+<div class="chiffres"><div>Positions<b>${Object.keys(demo.pos).length}</b></div><div>Formés<b>${formes.toLocaleString("fr")}</b></div><div>Frais<b>${(demo.frais||0).toFixed(2)} €</b></div></div>
+<div class="boite"><h2>Dernières ventes</h2>${jr.slice(0,6).map(j=>`<p class="rang"><span>${nom(j.s)}</span><span class="${j.gain<0?"moins":"plus"}">${sg(j.gain)} €</span></p>`).join("")||"<p>Aucune pour l’instant.</p>"}<button data-zero="1">Remettre la démo à 1000 €</button></div></div>
+<div class="boite"><h2>Équipe d’élite · ${equipe.length} / 20</h2>${equipe.map((b,i)=>`<p class="rang"><span><b>${i+1}.</b> Employé n°${b.i} · ${STYLES[b.st]}</span><span>${b.n} ventes · <em class="plus">${sg(100*b.t/b.n)} %</em></span></p>`).join("")||"<p>La sélection est en cours. Un employé entre ici après 10 ventes positives, puis un examen réussi sur 10 nouvelles ventes.</p>"}<p><small>Résultats à l’entraînement, par vente, frais estimés déduits. Ils ne disent rien de sûr sur la suite.</small></p></div></div>`};
+</script>
+<script>
+// effectif : 2 000 par défaut (moins de calculs, moins de gagnants par pur hasard)
+function embauche(n){const garde=[...bots].sort((a,b)=>note(b)-note(a)||b.n-a.n).slice(0,n);while(garde.length<n)garde.push(creer(garde.length));
+garde.forEach((b,i)=>b.i=i);bots.length=0;for(const b of garde)bots.push(b);elite=new Set();REG.effectif=n;demo.reg=REG;sauver()}
+embauche(REG.effectif||500);
+const rond=(t,c)=>`<span class="ava" style="background:${c}">${t}</span>`,TON=["#0f6b4f","#2f6fb0","#8a5cb5","#b7791f","#c0485a","#2b8a8a","#5a6b7a","#4f7a28"];
+gestion=()=>{$("gestion").innerHTML=`<h2>Pilotage</h2><button class="cmd ${REG.manuel?"":"actif"}" data-a="auto">Automatique</button><button class="cmd ${REG.manuel?"actif":""}" data-a="manuel">Manuel</button><button class="cmd" data-a="marche">${demo.pilote?"Fermer l’entreprise":"Ouvrir l’entreprise"}</button>
+<p><label>Effectif <select data-e="1">${[500,2000,5000,10000,25000].map(n=>`<option ${n===bots.length?"selected":""} value="${n}">${n.toLocaleString("fr")}</option>`).join("")}</select></label> ${REG.manuel?["mise","part","perte"].map(k=>`<label> ${{mise:"Mise €",part:"Engagé max %",perte:"Arrêt perte €"}[k]} <input type="number" data-r="${k}" value="${REG[k]}" min="5" max="${k==="perte"?200:80}" style="width:80px"></label>`).join(""):"Les directeurs règlent le reste."}</p>`};
+$("gestion").onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(a==="auto"||a==="manuel")REG.manuel=a==="manuel";if(a==="marche"){demo.pilote=!demo.pilote;demo.ref=fonds()}demo.reg=REG;sauver();gestion();voirEnt()};
+$("gestion").onchange=e=>{const i=e.target;if(i.dataset.e){embauche(+i.value);gestion()}else if(i.dataset.r){REG[i.dataset.r]=Math.min(+i.max,Math.max(+i.min,+i.value||+i.min));demo.reg=REG;sauver()}voirEnt()};
+voirEnt=()=>{const eq=bots.filter(b=>elite.has(b.i)).sort((a,b)=>note(b)-note(a)),k=demo.stats?.PDG||{n:0,t:0};
+$("rapport").innerHTML=`<div class="org"><div class="fiche chef">${rond("PDG","#14201b")}<b>Président-directeur général</b><small>Copie l’élite · ${k.n} ventes · ${k.t.toFixed(2)} €</small></div>
+<h2>Direction</h2><div class="grille">${[["DF","Directeur financier","Mise : "+REG.mise+" €"],["DR","Directeur des risques","Engagé max : "+REG.part+" %"],["DM","Directeur des métiers",(STYLES.length-REG.off.length)+" métiers actifs"],["RH","Ressources humaines",vires.toLocaleString("fr")+" remplacements"]].map(x=>`<div class="fiche">${rond(x[0],"#3d5249")}<b>${x[1]}</b><small>${x[2]}</small></div>`).join("")}</div>
+<h2>Sous-chefs et leurs équipes</h2><div class="grille">${STYLES.map((n,i)=>{const e=bots.filter(b=>b.st===i),v=e.reduce((a,b)=>a+b.n,0),off=REG.off.includes(i);return `<div class="fiche ${off?"eteint":""}">${rond(n.slice(0,2),TON[i])}<b>${n}</b><small>${e.length} salariés · ${v} ventes${v?" · "+(100*e.reduce((a,b)=>a+b.t,0)/v).toFixed(2)+" % / vente":""}</small>${REG.manuel?`<button class="cmd" data-m="${i}">${off?"Réactiver":"Mettre en pause"}</button>`:""}</div>`}).join("")}</div>
+<h2>Sous-traitants</h2><div class="grille">${[["PX","Fournisseur de prix",Date.now()-direct<30000?"flux en direct":"en attente"],["AN","Cabinet d’analyse",meilleurs.filter(x=>x.bon).length+" crypto(s) validée(s)"],["SV","Archiviste","garde les meilleurs sur ce PC"]].map(x=>`<div class="fiche">${rond(x[0],"#6b7f76")}<b>${x[1]}</b><small>${x[2]}</small></div>`).join("")}</div>
+<h2>Salariés d’élite · ${eq.length}</h2><div class="grille">${eq.map(b=>`<div class="fiche">${rond(b.i%100,TON[b.st])}<b>Salarié n°${b.i}</b><small>${STYLES[b.st]} · ${b.n} ventes · ${(100*b.t/b.n).toFixed(2)} %</small>${REG.manuel?`<button class="cmd" data-v2="${b.i}">Licencier</button>`:""}</div>`).join("")||"<p>Personne n’est encore certifié.</p>"}</div></div>`};
+$("rapport").onclick=e=>{const d=e.target.dataset;if(d.m!==undefined){const i=+d.m;REG.off=REG.off.includes(i)?REG.off.filter(x=>x!==i):[...REG.off,i]}else if(d.v2!==undefined){const i=+d.v2;bots[i]=creer(i);elite.delete(i);vires++}else return;demo.reg=REG;sauver();voirEnt()};
+</script>
+<script>
+// organigramme en étoile : PDG au centre, directeurs, sous-chefs, puis salariés d'élite
+voirEnt=()=>{const C=500,pt=(a,r)=>[C+r*Math.cos(a),C+r*Math.sin(a)],k=demo.stats?.PDG||{n:0,t:0},eq=bots.filter(b=>elite.has(b.i));let traits="",ronds="";
+const lien=(a,b,c="#b9c8c1")=>traits+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="2"/>`;
+const noeud=(p,r,c,titre,sous,att="",op=1)=>ronds+=`<g ${att} opacity="${op}" style="cursor:pointer"><circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${c}" stroke="#fff" stroke-width="4"/><text x="${p[0]}" y="${p[1]+(sous?-3:4)}" text-anchor="middle" fill="#fff" font-size="${r>60?22:12}" font-weight="700">${titre}</text><text x="${p[0]}" y="${p[1]+(r>60?22:13)}" text-anchor="middle" fill="#fff" font-size="${r>60?13:10}">${sous}</text></g>`;
+const centre=[C,C];
+[["Finance",REG.mise+" €"],["Risques",REG.part+" %"],["Métiers",(8-REG.off.length)+" actifs"],["RH",vires+" rempl."]].forEach((d,i)=>{const p=pt(-Math.PI/2+i*Math.PI/2+Math.PI/8,160);lien(centre,p,"#14201b");noeud(p,40,"#3d5249",d[0],d[1])});
+STYLES.forEach((n,i)=>{const a=-Math.PI/2+i*Math.PI/4,p=pt(a,310),e=bots.filter(b=>b.st===i),off=REG.off.includes(i);lien(centre,p,TON[i]);
+eq.filter(b=>b.st===i).slice(0,6).forEach((b,j,l)=>{const q=pt(a+(j-(l.length-1)/2)*.11,440);lien(p,q,TON[i]);noeud(q,22,TON[i],"n°"+b.i,(100*b.t/b.n).toFixed(1)+"%",`data-v2="${b.i}"`)});
+noeud(p,52,TON[i],n==="Chasseurs de creux"?"Creux":n,e.length+" salariés",`data-m="${i}"`,off?.35:1)});
+[["Prix",Math.PI/4],["Analyse",3*Math.PI/4],["Archives",5*Math.PI/4]].forEach(([n,a])=>{const p=pt(a+.1,215);lien(centre,p,"#9fb0a8");noeud(p,32,"#8a9c94",n,"externe")});
+noeud(centre,80,"#14201b","PDG",k.n+" ventes · "+k.t.toFixed(2)+" €");
+$("rapport").innerHTML=`<div class="graf" style="max-width:900px;margin:14px auto"><svg viewBox="0 0 1000 1000" style="width:100%">${traits}${ronds}</svg><p>${REG.manuel?"Clique sur un métier pour le mettre en pause, ou sur un salarié pour le licencier.":"Mode automatique. Passe en Manuel pour agir sur l’organigramme."} Les salariés d’élite apparaissent au bout des branches.</p></div>`};
+$("rapport").onclick=e=>{const g=e.target.closest("[data-m],[data-v2]");if(!g||!REG.manuel)return;const d=g.dataset;
+if(d.m!==undefined){const i=+d.m;REG.off=REG.off.includes(i)?REG.off.filter(x=>x!==i):[...REG.off,i]}else{const i=+d.v2;if(!confirm("Licencier le salarié n°"+i+" ?"))return;bots[i]=creer(i);elite.delete(i);vires++}demo.reg=REG;sauver();voirEnt()};
+</script>
+<script>
+// organigramme en arbre : PDG en haut, direction, puis les équipes
+voirEnt=()=>{let traits="",cartes="";const k=demo.stats?.PDG||{n:0,t:0};
+const lien=(x1,y1,x2,y2,c="#3a4560")=>{const m=(y1+y2)/2;traits+=`<path d="M${x1} ${y1}V${m}H${x2}V${y2}" fill="none" stroke="${c}" stroke-width="2"/>`};
+const carte=(x,y,l,h,c,t,sous,att="",op=1)=>cartes+=`<g ${att} opacity="${op}" style="cursor:pointer"><rect x="${x-l/2}" y="${y}" width="${l}" height="${h}" rx="10" fill="#151b27" stroke="${c}" stroke-width="2"/><text x="${x}" y="${y+h/2-4}" text-anchor="middle" fill="#eef2fb" font-size="15" font-weight="700">${t}</text><text x="${x}" y="${y+h/2+15}" text-anchor="middle" fill="#8d98ab" font-size="12">${sous}</text></g>`;
+[["Finance",REG.mise+" € par achat"],["Risques",REG.part+" % engagés max"],["Métiers",(8-REG.off.length)+" actifs"],["RH",vires+" remplacés"]].forEach((d,i)=>{const x=140+i*240;lien(500,90,x,150);carte(x,150,200,60,"#5eead4",d[0],d[1])});
+[0,1].forEach(r=>STYLES.slice(r*4,r*4+4).forEach((n,j)=>{const i=r*4+j,x=140+j*240,y=290+r*230,off=REG.off.includes(i),e=bots.filter(b=>b.st===i),eq=e.filter(b=>elite.has(b.i)).slice(0,3);
+traits+=`<path d="${r?`M${x} 350V${y}`:`M500 90V250H${x}V${y}`}" fill="none" stroke="${TON[i]}" stroke-width="2"/>`;
+carte(x,y,200,60,TON[i],n,e.length+" salariés"+(off?" · en pause":""),`data-m="${i}"`,off?.4:1);
+eq.forEach((b,q)=>{lien(x,y+60,x,y+75+q*48,TON[i]);carte(x,y+75+q*48,160,40,TON[i],"n°"+b.i,(100*b.t/b.n).toFixed(2)+" % / vente",`data-v2="${b.i}"`)})}));
+[["Prix",Date.now()-direct<30000?"en direct":"en attente"],["Analyse",meilleurs.filter(x=>x.bon).length+" validée(s)"],["Archives","sur cet appareil"]].forEach((d,i)=>carte(260+i*240,770,200,56,"#64748b",d[0]+" (externe)",d[1]));
+carte(500,20,300,70,"#f5c451","Président-directeur général",k.n+" ventes · "+k.t.toFixed(2)+" €");
+$("rapport").innerHTML=`<div class="graf" style="max-width:1000px;margin:14px auto;overflow-x:auto"><svg viewBox="0 0 1000 840" style="width:100%;min-width:640px">${traits}${cartes}</svg><p>${REG.manuel?"Clique sur une équipe pour la mettre en pause, ou sur un salarié pour le licencier.":"Mode automatique. Passe en Manuel pour agir."}</p></div>`};
+</script>
+<script>
+const accueilSansRef=accueil;accueil=()=>{accueilSansRef();const b=tous.find(t=>t.symbol==="BTCUSDT"),zone=$("cartes").querySelector(".boite");if(!b||!zone)return;
+if(!demo.btc0){demo.btc0={prix:+b.lastPrice,capital:fonds()};sauver()}
+const v=demo.btc0.capital*b.lastPrice/demo.btc0.prix*.999,d=fonds()-v;
+zone.insertAdjacentHTML("beforeend",`<p><small>En gardant juste du Bitcoin : ${v.toFixed(2)} €. Tes bots font ${Math.abs(d).toFixed(2)} € de ${d>=0?"mieux":"moins bien"}.</small></p>`)};
+</script><script>
+// Mémoire : tout ce qui suit est gardé quand on actualise la page
+const CLE="memoire";
+try{const m=JSON.parse(localStorage.getItem(CLE));if(m){
+bots.length=0;m.bots.forEach(([st,seuil,obj,stop,max,n,ok,t,ex],i)=>bots.push({i,st,seuil,obj,stop,max,n,ok,t,ex:ex||undefined,pos:null}));
+elite=new Set(m.elite);vires=m.vires;decisions=m.decisions;courbe.push(...m.courbe);fil.push(...m.fil);decisionsPDG.push(...m.pdg);Object.assign(pauses,m.pauses);
+if(Date.now()-m.quand<10000)Object.assign(hist,m.hist);
+choix=m.choix;unite=m.unite;recadrer=true;[...$("unites").children].forEach(b=>b.classList.toggle("actif",b.dataset.v===unite));
+if(m.alertes){$("alertes").innerHTML=m.alertes;$("alertes").dataset.n=1}
+document.querySelector(`#onglets [data-v="${m.onglet}"]`)?.click()}}catch(e){console.log(e)}
+function memoriser(){try{localStorage.setItem(CLE,JSON.stringify({quand:Date.now(),
+bots:bots.map(b=>[b.st,+b.seuil.toPrecision(5),+b.obj.toPrecision(5),+b.stop.toPrecision(5),Math.round(b.max),b.n,b.ok,+b.t.toPrecision(6),b.ex||0]),
+elite:[...elite],vires,decisions,courbe,fil,pdg:decisionsPDG,pauses,hist,choix,unite,onglet:document.body.className,
+alertes:$("alertes").dataset.n?$("alertes").innerHTML:""}))}catch(e){console.log("Sauvegarde impossible",e)}}
+setInterval(memoriser,5000);addEventListener("pagehide",memoriser);
+</script>
+<style>[data-pilote],[data-zero],#gestion,#trade,#etoile+#rien{display:none!important}</style>
+<script>
+// Le site affiche ce que GitHub a fait, ouvert ou fermé
+var derniere=0;
+async function synchroniser(){try{const r=await fetch("https://raw.githubusercontent.com/ziodajodjlajzd/radar/HEAD/employes.json?"+Date.now());if(!r.ok)return;
+const e=await r.json();if(!e.demo||e.maj<=derniere)return;derniere=e.maj;
+demo={...e.demo,reg:e.reg,reel:demo.reel};Object.assign(REG,e.reg);
+bots.length=0;for(const b of e.bots)bots.push({...b,pos:b.pos||null});elite=new Set(e.elite);vires=e.vires;sauver();porte();accueil()}catch(x){console.log(x)}}
+synchroniser();setInterval(synchroniser,60000);
+</script>
+</body></html>
