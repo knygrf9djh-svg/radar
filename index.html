@@ -189,7 +189,7 @@ nav,aside,.graf,.bloc,.carte,#trade,#marche div,body.graph #titre,body.graph #un
 <section id="reco"><div class="hero"><h3>Que faire maintenant ?</h3><p>Entraînement avec argent fictif. Aucun gain n’est garanti.</p></div><div id="cartes"></div><h2>Le marché</h2><div id="marche"></div><p id="quand">Calcul en cours, environ une minute...</p><p>Note calculée sur des bougies d'une heure : tendance, élan, RSI, volume, place dans la zone. Ce n'est pas une prédiction : une bonne note peut quand même perdre.</p></section>
 <section id="plus"></section>
 <section id="agents"></section>
-<section id="ent"><div id="gestion" class="graf"></div><div id="rapport"></div></section>
+<section id="ent"><div id="gestion" class="graf"></div><div id="cerveau"></div><div id="rapport"></div><div id="rh"></div></section>
 <nav><input id="q" placeholder="Chercher une crypto">
 <div class="barre" id="cats"></div>
 <div class="barre" id="filtres"><button data-v="tous" class="actif">Tout</button><button data-v="bas">Achat ?</button><button data-v="haut">Vente ?</button><button data-v="mes">Démo</button></div>
@@ -499,7 +499,7 @@ if([()=>m>b.seuil,()=>h[18]/h[0]-1<-b.seuil*2&&p>h[18],()=>+t.priceChangePercent
 if(elite.has(b.i)&&demo.pilote&&!demo.pos[t.symbol]&&demo.solde>=REG.mise&&engage()+REG.mise<=REG.part/100*fonds()&&fonds()>=(demo.ref??fonds())-REG.perte){demo.pos[t.symbol]={c:"PDG",sens:1,t:Date.now(),max:b.max,mise:REG.mise,qte:REG.mise*.999*taux/p,obj:p*(1+b.obj),stop:p*(1-b.stop)};demo.solde-=REG.mise;dire("PDG copie l’employé n°"+b.i+" sur "+nom(t.symbol));sauver()}break}}}},1000);
 // Gérants et PDG : toutes les 30 s ils choisissent les 10 meilleurs et remplacent les plus mauvais
 setInterval(()=>{const tri=[...bots].sort((a,b)=>note(b)-note(a));elite=new Set(tri.filter(b=>note(b)>0&&!REG.off.includes(b.st)).slice(0,20).map(b=>b.i));
-for(const b of bots.filter(b=>b.n>=15&&b.t<0&&!b.pos).sort((a,b)=>note(a)-note(b)).slice(0,500)){bots[b.i]=creer(b.i,note(tri[0])>0?tri[Math.random()*10|0]:null);vires++}},30000);
+for(const b of []){bots[b.i]=creer(b.i,note(tri[0])>0?tri[Math.random()*10|0]:null);vires++}},30000);
 function voirEnt(){const juges=bots.filter(b=>b.n>=15),verts=juges.filter(b=>b.t>0).length,tri=[...bots].sort((a,b)=>note(b)-note(a)).filter(b=>elite.has(b.i)),k=(demo.stats||{}).PDG||{n:0,t:0};
 const ligne=(a,b)=>`<p><b>${a}</b><span>${b}</span></p>`;
 $("rapport").innerHTML=`<div class="services"><div class="graf"><h2>PDG</h2>${ligne("Argent fictif",fonds().toFixed(2)+" €")}${ligne("Ventes copiées",k.n)}${ligne("Résultat réalisé",k.t.toFixed(2)+" €")}${ligne("Employés copiés",elite.size||"aucun pour l’instant")}</div>
@@ -637,7 +637,45 @@ var derniere=0;
 async function synchroniser(){try{const r=await fetch("https://raw.githubusercontent.com/"+location.hostname.split(".")[0]+"/"+location.pathname.split("/")[1]+"/HEAD/employes.json?"+Date.now());if(!r.ok)return;
 const e=await r.json();if(!e.demo||e.maj<=derniere)return;derniere=e.maj;
 demo={...e.demo,reg:e.reg,reel:demo.reel};Object.assign(REG,e.reg);
-bots.length=0;for(const b of e.bots)bots.push({...b,pos:b.pos||null});elite=new Set(e.elite);vires=e.vires;sauver();porte();accueil()}catch(x){console.log(x)}}
+bots.length=0;for(const b of e.bots)bots.push({...b,pos:b.pos||null});rhInfos=e;elite=new Set(e.elite);vires=e.vires;sauver();porte();accueil()}catch(x){console.log(x)}}
 synchroniser();setInterval(synchroniser,60000);
+</script>
+<script>
+// Ressources humaines
+var rhInfos=null,rhTout=false;
+function voirRH(){const z=$("rh");if(!rhInfos){z.innerHTML='<div class="boite"><h2>Ressources humaines</h2><p>En attente de GitHub…</p></div>';return}
+const tri=[...bots].sort((a,b)=>b.n-a.n||b.t-a.t),total=bots.reduce((x,b)=>x+b.n,0),ligne=(a,b)=>`<p class="rang"><span>${a}</span><span>${b}</span></p>`,pc=v=>(v>=0?"+":"")+v.toFixed(2)+" %",
+heure=t=>new Date(t).toLocaleTimeString("fr"),statut=b=>b.n<10?"en formation":note(b)>0?"certifié":b.t<0?"sous surveillance":"confirmé";
+z.innerHTML=`<div class="boite"><h2>Chef des ressources humaines</h2>${ligne("Salariés",bots.length)}${ligne("Transactions des salariés en poste",total.toLocaleString("fr"))}${ligne("Moyenne par salarié",(total/(bots.length||1)).toFixed(1))}${ligne("En formation",bots.filter(b=>b.n<10).length)}${ligne("Certifiés",bots.filter(b=>note(b)>0).length)}${ligne("Licenciés et remplacés",rhInfos.vires)}
+<p><small>Règle : après 15 transactions, un salarié en perte est remplacé.</small></p></div>
+<div class="boite"><h2>Derniers remplacements</h2>${(rhInfos.rh||[]).slice(0,10).map(x=>ligne(heure(x.t)+" · n°"+x.i+" · "+STYLES[x.st],x.n+" transactions, "+pc(100*x.res))).join("")||"<p>Aucun pour l’instant.</p>"}</div>
+<div class="boite"><h2>Transactions par bot</h2>${(rhTout?tri:tri.slice(0,30)).map(b=>ligne("n°"+b.i+" · "+STYLES[b.st]+"<br><small>"+statut(b)+"</small>",b.n+" transactions<br><small>"+(b.n?Math.round(100*b.ok/b.n)+" % gagnantes, "+pc(100*b.t/b.n)+" par vente":"–")+"</small>")).join("")}
+<button class="principal" data-tout-rh="1">${rhTout?"Réduire":"Voir les "+bots.length+" salariés"}</button></div>`}
+$("rh").onclick=e=>{if(e.target.dataset.toutRh){rhTout=!rhTout;voirRH()}};
+$("onglets").addEventListener("click",e=>{if(e.target.dataset.v==="ent")voirRH()});
+setInterval(()=>{if(document.body.className==="ent")voirRH()},15000);voirRH();
+</script>
+<style>
+:root{color-scheme:dark!important;--f:#0c0718!important;--c:#171029!important;--l:#322553!important;--or:#b794ff!important}
+body{background:radial-gradient(900px 500px at 50% -10%,#2b1660,#0c0718 70%) fixed!important;color:#f3eeff!important}
+.haut-page{background:#120b24!important;border-bottom:2px solid #b794ff!important;color:#f3eeff!important}
+h1 em,.logo{color:#5ef2c2!important}
+#reco{background:transparent!important}
+nav,aside,.carte,.boite,.graf,#marche div{background:linear-gradient(160deg,#1d1436,#140e26)!important;border:1px solid #3a2a63!important;border-radius:22px!important;color:#f3eeff!important}
+.boite{padding:18px;margin-bottom:14px}
+.solde{background:linear-gradient(135deg,#6d28d9,#db2777)!important;border-radius:28px!important;box-shadow:0 14px 40px #6d28d966;color:#fff!important}
+#onglets{background:#1d1436!important;border-radius:18px!important}
+.haut-page #onglets button.actif,.principal{background:linear-gradient(135deg,#5ef2c2,#38bdf8)!important;color:#07130f!important;font-weight:800!important;border-radius:14px!important}
+.rang{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #2c2150}
+.rang span:last-child{text-align:right}
+</style>
+<script>
+function voirCerveau(){const z=$("cerveau"),c=rhInfos&&rhInfos.cerveau;if(!c){z.innerHTML='<div class="boite"><h2>🧠 Second cerveau</h2><p>En attente du prochain passage GitHub…</p></div>';return}
+const l=(a,b)=>`<p class="rang"><span>${a}</span><span>${b}</span></p>`;
+z.innerHTML=`<div class="boite"><h2>🧠 Second cerveau</h2>${l("Mode",c.mode==="prudent"?"🛡️ prudent":"✅ normal")}${l("Signaux d’achat refusés",c.refus)}${l("Cryptos évitées",Object.keys(c.bloquees).map(s=>s.replace("USDT","")).join(", ")||"aucune")}
+${c.ordres.slice(0,5).map(o=>l(new Date(o.t).toLocaleTimeString("fr"),o.txt)).join("")}</div>
+<div class="boite"><h2>👔 Managers d’équipe</h2>${c.equipes.map(q=>l("Manager "+STYLES[q.i]+"<br><small>"+q.effectif+" salariés, "+q.n+" ventes</small>",(q.avis==="active"?"🟢 copiée":"🔴 suspendue")+"<br><small>"+(q.moy*100).toFixed(2)+" % par vente</small>")).join("")||"<p>Premier rapport dans 5 minutes.</p>"}</div>`}
+$("onglets").addEventListener("click",e=>{if(e.target.dataset.v==="ent")voirCerveau()});
+setInterval(()=>{if(document.body.className==="ent")voirCerveau()},15000);voirCerveau();
 </script>
 </body></html>

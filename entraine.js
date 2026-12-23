@@ -10,6 +10,14 @@ const note = b => { if (b.n < 10) return -1; if (!b.ex) { if (b.t <= 0) return -
   const e = fs.existsSync("employes.json") ? JSON.parse(fs.readFileSync("employes.json"))
     : { bots: Array.from({ length: 500 }, (_, i) => creer(i)), vires: 0, maj: Date.now() - 600000 };
   const bots = e.bots;
+  // Second cerveau : au-dessus des managers, il peut refuser un achat du PDG et baisser les mises
+  const c = e.cerveau = e.cerveau || { mode: "normal", equipes: [], bloquees: {}, refus: 0, ordres: [] };
+  const ordre = (t, txt) => { c.ordres.unshift({ t, txt }); c.ordres.length = Math.min(c.ordres.length, 30); };
+  const autorise = (st, sym, T) => {
+    const ok = !(c.bloquees[sym] > T) && c.equipes[st]?.avis !== "suspendue";
+    if (!ok) c.refus++;
+    return ok;
+  };
   const d = e.demo = e.demo || { solde: 1000, depot: 1000, ref: 1000, pos: {}, journal: [], stats: {}, frais: 0, pilote: true };
   const REG = e.reg = e.reg || { mise: 10, part: 40, perte: 20, off: [], effectif: 500 };
   const pauses = e.pauses = e.pauses || {};
@@ -19,7 +27,10 @@ const note = b => { if (b.n < 10) return -1; if (!b.ex) { if (b.t <= 0) return -
   const engage = () => Object.values(d.pos).reduce((t, a) => t + a.mise, 0);
   const fonds = () => Object.keys(d.pos).reduce((t, s) => t + valeur(s), d.solde);
   const fin = Math.floor(Date.now() / 1000) * 1000 - 1000;
-  const debut = Math.floor(Math.max(e.maj, fin - 10800000) / 1000) * 1000; // au plus 1 h de rattrapage
+  // Stage accéléré, une seule fois : les salariés révisent les 3 dernières heures (le PDG n'achète pas sur le passé)
+  const avant = e.maj, stage = !e.stage;
+  if (stage) { e.stage = true; for (const b of bots) b.pos = null; }
+  const debut = Math.floor((stage ? fin - 10800000 : Math.max(e.maj, fin - 10800000)) / 1000) * 1000; // au plus 1 h de rattrapage
   const marche = await json("ticker/24hr");
   const eur = marche.find(t => t.symbol === "EURUSDT");
   if (!eur) throw new Error("Taux euro introuvable");
@@ -60,7 +71,7 @@ const note = b => { if (b.n < 10) return -1; if (!b.ex) { if (b.t <= 0) return -
     }
     if (T <= debut || !prets.length) continue;
     // Positions du PDG : objectif, limite de perte ou temps écoulé
-    for (const sym in d.pos) {
+    for (const sym in T > avant ? d.pos : {}) {
       const a = d.pos[sym], p = prix.get(sym);
       if (!p || !(T - a.t > a.max || p >= a.obj || p <= a.stop)) continue;
       const recu = valeur(sym), gain = recu - a.mise, k = d.stats[a.c] = d.stats[a.c] || { n: 0, ok: 0, t: 0 };
@@ -73,14 +84,14 @@ const note = b => { if (b.n < 10) return -1; if (!b.ex) { if (b.t <= 0) return -
       if (q) {
         const p = prix.get(q.s); if (!p) continue;
         const v = p / q.e - 1;
-        if (v >= b.obj || v <= -b.stop || T - q.t > b.max) { const g = v - .002; b.n++; b.ok += g > 0; b.t += g; b.pos = null; }
+        if (v >= b.obj || v <= -b.stop || T - q.t > b.max) { const g = v - .002; b.n++; b.ok += g > 0; b.t += g; b.pos = null; e.essais = (e.essais || 0) + 1; }
         continue;
       }
       for (let k = 0; k < 3; k++) {
         const t = prets[Math.random() * prets.length | 0], h = hist[t.symbol], p = h[19], m = p / h[14] - 1;
         if (!REG.off.includes(b.st) && [() => m > b.seuil, () => h[18] / h[0] - 1 < -b.seuil * 2 && p > h[18], () => +t.priceChangePercent > 3 && m > b.seuil / 2, () => p / h[0] - 1 > b.seuil && h[10] > h[0], () => m > b.seuil / 3 && p > h[18], () => p > Math.max(...h.slice(0, 19)) * (1 + b.seuil / 3), () => +t.priceChangePercent < -3 && m > b.seuil / 2, () => p > h[13] && h[13] > h[6] && h[6] > h[0]][b.st]()) {
           b.pos = { s: t.symbol, e: p, t: T };
-          if (elite.has(b.i) && d.pilote && !d.pos[t.symbol] && d.solde >= REG.mise && engage() + REG.mise <= REG.part / 100 * fonds() && fonds() >= d.ref - REG.perte) {
+          if (T > avant && elite.has(b.i) && autorise(b.st, t.symbol, T) && d.pilote && !d.pos[t.symbol] && d.solde >= REG.mise && engage() + REG.mise <= REG.part / 100 * fonds() && fonds() >= d.ref - REG.perte) {
             d.pos[t.symbol] = { c: "PDG", sens: 1, t: T, max: b.max, mise: REG.mise, qte: REG.mise * .999 * taux / p, obj: p * (1 + b.obj), stop: p * (1 - b.stop) };
             d.solde -= REG.mise; achats++;
           }
@@ -94,6 +105,8 @@ const note = b => { if (b.n < 10) return -1; if (!b.ex) { if (b.t <= 0) return -
       elite = new Set(tri.filter(b => note(b) > 0 && !REG.off.includes(b.st)).slice(0, 20).map(b => b.i));
       for (const b of bots.filter(b => b.n >= 15 && b.t < 0 && !b.pos).sort((a, b) => note(a) - note(b)).slice(0, 500)) {
         bots[b.i] = creer(b.i, note(tri[0]) > 0 ? tri[Math.random() * 10 | 0] : null); e.vires++;
+        bots[b.i].emb = T; bots[b.i].gen = (b.gen || 1) + 1;
+        (e.rh = e.rh || []).unshift({ t: T, i: b.i, st: b.st, n: b.n, res: b.t }); e.rh.length = Math.min(e.rh.length, 30);
       }
     }
     // Toutes les minutes : les directeurs règlent l'entreprise
@@ -106,6 +119,26 @@ const note = b => { if (b.n < 10) return -1; if (!b.ex) { if (b.t <= 0) return -
       REG.mise = (d.stats.PDG?.t || 0) < -2 ? 5 : 10;
       REG.part = top.filter(t => +t.priceChangePercent > 0).length < .4 * top.length ? 20 : 40;
     }
+    // Toutes les 5 minutes : chaque manager note son équipe, puis le second cerveau décide
+    if (sec % 300 === 0) {
+      const eq = Array.from({ length: 8 }, (_, i) => {
+        const m = bots.filter(b => b.st === i), n = m.reduce((a, b) => a + b.n, 0);
+        return { i, effectif: m.length, n, moy: n ? m.reduce((a, b) => a + b.t, 0) / n : 0, avis: "active" };
+      });
+      // Les 2 équipes les moins bonnes (avec assez de ventes) ne sont plus copiées
+      for (const q of eq.filter(q => q.n >= 50).sort((a, b) => a.moy - b.moy).slice(0, 2)) q.avis = "suspendue";
+      c.equipes = eq;
+      // Une crypto qui vient de faire perdre 2 fois le PDG est évitée pendant 1 h
+      for (const sym of new Set(d.journal.map(j => j.s))) {
+        if (!(c.bloquees[sym] > T) && d.journal.filter(j => j.s === sym && j.gain < 0 && T - j.t < 36e5).length >= 2) {
+          c.bloquees[sym] = T + 36e5; ordre(T, sym.replace("USDT", "") + " évitée pendant 1 h après 2 pertes");
+        }
+      }
+      for (const sym in c.bloquees) if (c.bloquees[sym] <= T) delete c.bloquees[sym];
+      const mode = top.filter(t => +t.priceChangePercent > 0).length < .4 * top.length ? "prudent" : "normal";
+      if (mode !== c.mode) { c.mode = mode; ordre(T, "Mode " + mode + (mode === "prudent" ? " : mises réduites" : "")); }
+    }
+    if (c.mode === "prudent") REG.mise = 5;
   }
   e.elite = [...elite];
   e.maj = fin;
