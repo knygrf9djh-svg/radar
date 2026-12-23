@@ -702,8 +702,9 @@ else if(q==="acheter"){const p=x.prix[v];if(p&&!demo.pos[v]&&demo.solde>=mise){d
 function rejouer(e){const reste=attente().filter(x=>!(e.lus||[]).includes(x.id)&&Date.now()-x.t<72e5);reste.forEach(appliquer);try{localStorage.setItem("attente",JSON.stringify(reste))}catch(x){}}
 async function ordonner(o){try{const prix={},[q,v]=o.split(":");for(const s of q==="tout"?Object.keys(demo.pos):v?[v]:[]){const t=tous.find(y=>y.symbol===s);if(t)prix[s]=+t.lastPrice}
 if(q==="acheter"&&!prix[v])return panneau("❌ Crypto introuvable.");
-const r=await fetch("https://ntfy.sh/"+encodeURIComponent(lireSujet())+"-ordres",{method:"POST",body:o});if(!r.ok)throw 0;const x={id:(await r.json()).id,o,prix,t:Date.now()};
-try{localStorage.setItem("attente",JSON.stringify([...attente(),x]))}catch(y){}appliquer(x);sauver();voirBeau();tEtat();panneau("✅ Fait.")}catch(e){panneau("❌ Envoi impossible, réessaie.")}}
+const s=lireSujet().trim();if(!/^[-_A-Za-z0-9]+$/.test(s))return panneau("❌ Nom de sujet invalide : lettres, chiffres, - et _ seulement, sans espace ni « … ». Touche « Changer de sujet ».");
+const r=await fetch("https://ntfy.sh/"+s.slice(0,57)+"-ordres",{method:"POST",body:o});if(!r.ok)return panneau("❌ ntfy refuse l’envoi (erreur "+r.status+")."+(r.status===429?" Trop d’envois, attends un peu.":""));const x={id:(await r.json()).id,o,prix,t:Date.now()};
+try{localStorage.setItem("attente",JSON.stringify([...attente(),x]))}catch(y){}appliquer(x);sauver();voirBeau();tEtat();panneau("✅ Fait.")}catch(e){panneau("❌ Erreur : "+(e&&e.message||e))}}
 $("ouvre-cmd").onclick=()=>{$("panneau").hidden=!$("panneau").hidden;panneau()};
 $("panneau").onclick=e=>{const d=e.target.dataset;if(d.o)ordonner(d.o);
 if(d.acheter){const v=$("crypto").value.trim().toUpperCase().replace("USDT","");if(v)ordonner("acheter:"+v+"USDT")}

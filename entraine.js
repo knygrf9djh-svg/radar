@@ -44,7 +44,7 @@ const note = b => { if (b.n < 10) return -1; if (!b.ex) { if (b.t <= 0) return -
   REG.mise = d.miseChoisie || 2;
   if (process.env.NTFY_TOPIC) {
     try {
-      const r = await fetch("https://ntfy.sh/" + process.env.NTFY_TOPIC + "-ordres/json?poll=1&since=12h");
+      const r = await fetch("https://ntfy.sh/" + process.env.NTFY_TOPIC.trim().slice(0, 57) + "-ordres/json?poll=1&since=12h");
       for (const ligne of (await r.text()).split("\n").filter(Boolean)) {
         const m = JSON.parse(ligne);
         if (m.event !== "message" || (e.lus || []).includes(m.id)) continue;
