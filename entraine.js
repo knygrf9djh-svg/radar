@@ -50,23 +50,25 @@ const note = b => { if (b.n < 10) return -1; if (!b.ex) { if (b.t <= 0) return -
         if (m.event !== "message" || (e.lus || []).includes(m.id)) continue;
         e.lus = [...(e.lus || []), m.id].slice(-200);
         const [quoi, val] = m.message.split(":");
-        const t = marche.find(x => x.symbol === val), maintenant = Date.now();
-        const vendre = sym => {
+        const t = marche.find(x => x.symbol === val), maintenant = m.time ? m.time * 1000 : Date.now();
+        // Prix au moment exact du clic sur le site
+        const prixClic = async sym => { try { const k = await json(`klines?symbol=${sym}&interval=1s&startTime=${maintenant}&limit=1`); return +k[0][4]; } catch (x) { return +marche.find(y => y.symbol === sym).lastPrice; } };
+        const vendre = async sym => {
           const a = d.pos[sym], x = marche.find(y => y.symbol === sym);
           if (!a || !x) return;
-          const recu = a.qte * +x.lastPrice / taux * .999, gain = recu - a.mise;
+          const recu = a.qte * await prixClic(sym) / taux * .999, gain = recu - a.mise;
           d.solde += recu; d.frais += a.mise * .002; delete d.pos[sym];
           d.journal.unshift({ c: a.c, t: maintenant, h: new Date().toLocaleString("fr", { timeZone: "Europe/Paris" }), s: sym, recu, gain });
         };
         let fait = true;
         if (quoi === "stop") d.pilote = false;
         else if (quoi === "start") d.pilote = true;
-        else if (quoi === "tout") Object.keys(d.pos).forEach(vendre);
-        else if (quoi === "vendre" && d.pos[val]) vendre(val);
+        else if (quoi === "tout") { for (const sym of Object.keys(d.pos)) await vendre(sym); }
+        else if (quoi === "vendre" && d.pos[val]) await vendre(val);
         else if (quoi === "mise" && [1, 2, 5, 10].includes(+val)) REG.mise = d.miseChoisie = +val;
         else if (quoi === "exigence") d.exigence = val === "on";
         else if (quoi === "acheter" && t && +t.lastPrice > 0 && val.endsWith("USDT") && !d.pos[val] && d.solde >= REG.mise) {
-          const p = +t.lastPrice;
+          const p = await prixClic(val);
           d.pos[val] = { c: "Toi", sens: 1, t: maintenant, max: 36e5, mise: REG.mise, qte: REG.mise * .999 * taux / p, obj: p * 1.02, stop: p * .985 };
           d.solde -= REG.mise;
         } else fait = false;

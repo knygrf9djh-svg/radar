@@ -638,7 +638,7 @@ var derniere=0;
 async function synchroniser(){try{const r=await fetch("https://raw.githubusercontent.com/"+location.hostname.split(".")[0]+"/"+location.pathname.split("/")[1]+"/HEAD/employes.json?"+Date.now());if(!r.ok)return;
 const e=await r.json();if(!e.demo||e.maj<=derniere)return;derniere=e.maj;
 demo={...e.demo,reg:e.reg,reel:demo.reel};Object.assign(REG,e.reg);
-bots.length=0;for(const b of e.bots)bots.push({...b,pos:b.pos||null});rhInfos=e;elite=new Set(e.elite);vires=e.vires;sauver();porte();accueil()}catch(x){console.log(x)}}
+bots.length=0;for(const b of e.bots)bots.push({...b,pos:b.pos||null});rhInfos=e;elite=new Set(e.elite);vires=e.vires;rejouer(e);sauver();porte();accueil()}catch(x){console.log(x)}}
 synchroniser();setInterval(synchroniser,60000);
 </script>
 <script>
@@ -692,7 +692,18 @@ function panneau(msg){const s=lireSujet();$("panneau").innerHTML=(msg?"<p>"+msg+
 <p>Copier seulement les 80 % gagnants</p><button data-o="exigence:on">Oui</button><button data-o="exigence:off">Non</button>
 <input id="crypto" placeholder="Crypto, ex : BTC"><button data-acheter="1">Acheter</button>
 ${Object.keys(demo.pos||{}).map(k=>`<button data-o="vendre:${k}">Vendre ${k.replace("USDT","")}</button>`).join("")}<br><button data-oublier="1">Changer de sujet</button>`)}
-async function ordonner(o){try{const r=await fetch("https://ntfy.sh/"+encodeURIComponent(lireSujet())+"-ordres",{method:"POST",body:o});if(!r.ok)throw 0;panneau("✅ Ordre envoyé. Il sera exécuté au prochain passage GitHub.")}catch(e){panneau("❌ Envoi impossible, réessaie.")}}
+const attente=()=>{try{return JSON.parse(localStorage.getItem("attente"))||[]}catch(e){return[]}};
+// Applique un ordre à l'écran sans attendre GitHub
+function appliquer(x){const [q,v]=x.o.split(":"),mise=(demo.reg||{}).mise||2;
+const vendre=s=>{const a=demo.pos[s],p=x.prix[s];if(!a||!p)return;const recu=a.qte*p/taux*.999;demo.solde+=recu;delete demo.pos[s];(demo.journal=demo.journal||[]).unshift({c:a.c,t:x.t,h:new Date(x.t).toLocaleString("fr"),s,recu,gain:recu-a.mise})};
+if(q==="stop")demo.pilote=false;else if(q==="start")demo.pilote=true;else if(q==="tout")Object.keys(demo.pos).forEach(vendre);else if(q==="vendre")vendre(v);
+else if(q==="mise"){demo.miseChoisie=+v;demo.reg={...demo.reg,mise:+v};REG.mise=+v}else if(q==="exigence")demo.exigence=v==="on";
+else if(q==="acheter"){const p=x.prix[v];if(p&&!demo.pos[v]&&demo.solde>=mise){demo.pos[v]={c:"Toi",sens:1,t:x.t,max:36e5,mise,qte:mise*.999*taux/p,obj:p*1.02,stop:p*.985};demo.solde-=mise}}}
+function rejouer(e){const reste=attente().filter(x=>!(e.lus||[]).includes(x.id)&&Date.now()-x.t<72e5);reste.forEach(appliquer);try{localStorage.setItem("attente",JSON.stringify(reste))}catch(x){}}
+async function ordonner(o){try{const prix={},[q,v]=o.split(":");for(const s of q==="tout"?Object.keys(demo.pos):v?[v]:[]){const t=tous.find(y=>y.symbol===s);if(t)prix[s]=+t.lastPrice}
+if(q==="acheter"&&!prix[v])return panneau("❌ Crypto introuvable.");
+const r=await fetch("https://ntfy.sh/"+encodeURIComponent(lireSujet())+"-ordres",{method:"POST",body:o});if(!r.ok)throw 0;const x={id:(await r.json()).id,o,prix,t:Date.now()};
+try{localStorage.setItem("attente",JSON.stringify([...attente(),x]))}catch(y){}appliquer(x);sauver();voirBeau();tEtat();panneau("✅ Fait.")}catch(e){panneau("❌ Envoi impossible, réessaie.")}}
 $("ouvre-cmd").onclick=()=>{$("panneau").hidden=!$("panneau").hidden;panneau()};
 $("panneau").onclick=e=>{const d=e.target.dataset;if(d.o)ordonner(d.o);
 if(d.acheter){const v=$("crypto").value.trim().toUpperCase().replace("USDT","");if(v)ordonner("acheter:"+v+"USDT")}
