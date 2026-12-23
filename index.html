@@ -634,7 +634,7 @@ setInterval(memoriser,5000);addEventListener("pagehide",memoriser);
 <script>
 // Le site affiche ce que GitHub a fait, ouvert ou fermé
 var derniere=0;
-async function synchroniser(){try{const r=await fetch("https://raw.githubusercontent.com/ziodajodjlajzd/radar/HEAD/employes.json?"+Date.now());if(!r.ok)return;
+async function synchroniser(){try{const r=await fetch("https://raw.githubusercontent.com/"+location.hostname.split(".")[0]+"/"+location.pathname.split("/")[1]+"/HEAD/employes.json?"+Date.now());if(!r.ok)return;
 const e=await r.json();if(!e.demo||e.maj<=derniere)return;derniere=e.maj;
 demo={...e.demo,reg:e.reg,reel:demo.reel};Object.assign(REG,e.reg);
 bots.length=0;for(const b of e.bots)bots.push({...b,pos:b.pos||null});elite=new Set(e.elite);vires=e.vires;sauver();porte();accueil()}catch(x){console.log(x)}}
