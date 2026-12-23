@@ -186,10 +186,11 @@ nav,aside,.graf,.bloc,.carte,#trade,#marche div,body.graph #titre,body.graph #un
 .rang{border-color:#222a3a!important}.plus{color:#4ade80!important}.moins{color:#fb7185!important}</style></head><body>
 <div class="haut-page"><h1><span class="logo">◎</span> Tchoupin<em>shallah</em></h1><div id="onglets"><button data-v="reco" class="actif">Accueil</button><button data-v="graph">Trader</button><button data-v="argent">Mon argent</button><button data-v="plus">Radar+</button><button data-v="ent">Salariés</button></div><b id="fonds"></b><span id="debit"></span><span id="statut">Chargement...</span>
 <button id="son">Activer les alertes</button></div>
-<section id="reco"><div class="hero"><h3>Que faire maintenant ?</h3><p>Entraînement avec argent fictif. Aucun gain n’est garanti.</p></div><div id="cartes"></div><h2>Le marché</h2><div id="marche"></div><p id="quand">Calcul en cours, environ une minute...</p><p>Note calculée sur des bougies d'une heure : tendance, élan, RSI, volume, place dans la zone. Ce n'est pas une prédiction : une bonne note peut quand même perdre.</p></section>
+<section id="reco"><div id="beau"></div><div class="hero"><h3>Que faire maintenant ?</h3><p>Entraînement avec argent fictif. Aucun gain n’est garanti.</p></div><div id="cartes"></div><h2>Le marché</h2><div id="marche"></div><p id="quand">Calcul en cours, environ une minute...</p><p>Note calculée sur des bougies d'une heure : tendance, élan, RSI, volume, place dans la zone. Ce n'est pas une prédiction : une bonne note peut quand même perdre.</p></section>
+<section id="trader"></section>
 <section id="plus"></section>
 <section id="agents"></section>
-<section id="ent"><div id="gestion" class="graf"></div><div id="cerveau"></div><div id="rapport"></div><div id="rh"></div></section>
+<section id="ent"><div id="gestion" class="graf"></div><div id="bilan"></div><div id="cerveau"></div><div id="rapport"></div><div id="rh"></div></section>
 <nav><input id="q" placeholder="Chercher une crypto">
 <div class="barre" id="cats"></div>
 <div class="barre" id="filtres"><button data-v="tous" class="actif">Tout</button><button data-v="bas">Achat ?</button><button data-v="haut">Vente ?</button><button data-v="mes">Démo</button></div>
@@ -677,5 +678,74 @@ ${c.ordres.slice(0,5).map(o=>l(new Date(o.t).toLocaleTimeString("fr"),o.txt)).jo
 <div class="boite"><h2>👔 Managers d’équipe</h2>${c.equipes.map(q=>l("Manager "+STYLES[q.i]+"<br><small>"+q.effectif+" salariés, "+q.n+" ventes</small>",(q.avis==="active"?"🟢 copiée":"🔴 suspendue")+"<br><small>"+(q.moy*100).toFixed(2)+" % par vente</small>")).join("")||"<p>Premier rapport dans 5 minutes.</p>"}</div>`}
 $("onglets").addEventListener("click",e=>{if(e.target.dataset.v==="ent")voirCerveau()});
 setInterval(()=>{if(document.body.className==="ent")voirCerveau()},15000);voirCerveau();
+</script>
+<div id="commandes"><button id="ouvre-cmd">🎮 Commandes</button><div id="panneau" hidden></div></div>
+<style>#commandes{position:fixed;right:12px;bottom:90px;z-index:50;text-align:right}
+#ouvre-cmd,#panneau button{background:linear-gradient(135deg,#6d28d9,#db2777)!important;color:#fff!important;font-weight:700;padding:10px 14px;border-radius:14px;margin:4px}
+#panneau{background:#1d1436;border:1px solid #b794ff;border-radius:20px;padding:12px;width:min(330px,92vw);max-height:60vh;overflow:auto;text-align:center}
+#panneau input{width:100%;margin:6px 0}</style>
+<script>
+const lireSujet=()=>{try{return localStorage.getItem("sujet")||""}catch(e){return""}};
+function panneau(msg){const s=lireSujet();$("panneau").innerHTML=(msg?"<p>"+msg+"</p>":"")+(!s?'<p>Écris ton nom de sujet ntfy (une seule fois) :</p><input id="sujet" autocomplete="off" autocapitalize="off"><button data-sujet="1">Enregistrer</button>'
+:`<button data-o="start">▶️ Démarrer</button><button data-o="stop">⏸️ Pause</button><button data-o="tout">Tout vendre</button>
+<p>Mise par achat</p>${[1,2,5,10].map(v=>`<button data-o="mise:${v}">${v} €</button>`).join("")}
+<p>Copier seulement les 80 % gagnants</p><button data-o="exigence:on">Oui</button><button data-o="exigence:off">Non</button>
+<input id="crypto" placeholder="Crypto, ex : BTC"><button data-acheter="1">Acheter</button>
+${Object.keys(demo.pos||{}).map(k=>`<button data-o="vendre:${k}">Vendre ${k.replace("USDT","")}</button>`).join("")}<br><button data-oublier="1">Changer de sujet</button>`)}
+async function ordonner(o){try{const r=await fetch("https://ntfy.sh/"+encodeURIComponent(lireSujet())+"-ordres",{method:"POST",body:o});if(!r.ok)throw 0;panneau("✅ Ordre envoyé. Il sera exécuté au prochain passage GitHub.")}catch(e){panneau("❌ Envoi impossible, réessaie.")}}
+$("ouvre-cmd").onclick=()=>{$("panneau").hidden=!$("panneau").hidden;panneau()};
+$("panneau").onclick=e=>{const d=e.target.dataset;if(d.o)ordonner(d.o);
+if(d.acheter){const v=$("crypto").value.trim().toUpperCase().replace("USDT","");if(v)ordonner("acheter:"+v+"USDT")}
+if(d.sujet){try{localStorage.setItem("sujet",$("sujet").value.trim().replace(/^.*ntfy\.sh\//,""))}catch(x){}panneau()}
+if(d.oublier){try{localStorage.removeItem("sujet")}catch(x){}panneau()}};
+function voirBilan(){const b=rhInfos&&rhInfos.bilan,z=$("bilan");if(!b){z.innerHTML="";return}
+z.innerHTML=`<div class="boite"><h2>🏆 Bilan de ${new Date(b.t).toLocaleTimeString("fr")}</h2><p>${b.a80} salarié(s) à 80 % gagnantes et en profit</p>${b.top.map((x,k)=>`<p class="rang"><span>${k+1}. n°${x.i} · ${STYLES[x.st]}<br><small>${x.n} transactions</small></span><span>${Math.round(100*x.ok/x.n)} % gagnantes<br><small>${(100*x.moy).toFixed(2)} % par vente</small></span></p>`).join("")}</div>`}
+$("onglets").addEventListener("click",e=>{if(e.target.dataset.v==="ent")voirBilan()});
+setInterval(()=>{if(document.body.className==="ent")voirBilan()},15000);voirBilan();
+</script>
+<style>
+#reco>*:not(#beau){display:none!important}
+#beau{max-width:640px;margin:0 auto;width:100%;grid-column:1/-1}
+.grand{background:linear-gradient(135deg,#4c1d95,#7c3aed 45%,#db2777);border-radius:32px;padding:26px 22px;color:#fff;box-shadow:0 20px 50px #7c3aed55}
+.grand b{display:block;font-size:52px;letter-spacing:-2px;line-height:1.1;margin:6px 0}.puce{display:inline-block;background:#ffffff26;border-radius:99px;padding:6px 14px;font-weight:700}
+.grand svg{width:100%;height:60px;margin-top:14px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.trio div{background:#1b1233;border:1px solid #3a2a63;border-radius:20px;padding:14px 8px;text-align:center}.trio b{display:block;font-size:24px}
+.vert{color:#5ef2c2}.rouge{color:#ff7a9a}
+#trader{display:none;grid-column:1/-1;overflow:auto;padding:14px;min-height:0}
+body.graph #trader{display:block}body.graph nav,body.graph main{display:none!important}
+#trader>*{max-width:640px;margin-left:auto;margin-right:auto}
+#t-q{width:100%;padding:14px;border-radius:16px;font-size:16px}
+.puces{display:flex;gap:8px;overflow-x:auto;padding:10px 0}.puces button{white-space:nowrap;border:1px solid #3a2a63!important;border-radius:99px!important;padding:8px 14px;color:#f3eeff}.puces button.actif{background:#7c3aed!important}
+#t-g{height:300px;border-radius:20px;overflow:hidden;background:#140e26}
+.gros-b{width:100%;padding:16px;border-radius:18px!important;font-weight:800;font-size:17px;color:#07130f!important;background:linear-gradient(135deg,#5ef2c2,#38bdf8)!important;margin-top:12px}
+</style>
+<script>
+const eur=v=>v.toLocaleString("fr",{minimumFractionDigits:2,maximumFractionDigits:2})+" €",signe=v=>(v>=0?"+":"")+eur(v);
+function voirBeau(){const j=demo.journal||[],total=fonds(),g=total-(demo.depot??1000),pos=Object.entries(demo.pos||{});
+let c=1000;const pts=[c,...[...j].reverse().map(x=>c+=x.gain),total],mn=Math.min(...pts),mx=Math.max(...pts),trait=pts.map((v,i)=>(i*300/(pts.length-1)).toFixed(1)+","+(55-(mx>mn?(v-mn)/(mx-mn):.5)*50).toFixed(1)).join(" ");
+const l=(a,b)=>`<p class="rang"><span>${a}</span><span>${b}</span></p>`;
+$("beau").innerHTML=`<div class="grand">Capital fictif<b>${eur(total)}</b><span class="puce">${signe(g)}</span> <span class="puce">${demo.pilote===false?"⏸️ En pause":"▶️ Actif"}</span>
+<svg viewBox="0 0 300 60" preserveAspectRatio="none"><polyline points="${trait}" fill="none" stroke="#fff" stroke-width="2.5"/></svg>
+<small style="color:#fff">${rhInfos?"Dernier passage : "+new Date(rhInfos.maj).toLocaleTimeString("fr"):"En attente de GitHub…"}</small></div>
+<div class="trio"><div>Positions<b>${pos.length}</b></div><div>Ventes<b>${j.length}${j.length>=200?"+":""}</b></div><div>Gagnées<b>${j.length?Math.round(100*j.filter(x=>x.gain>0).length/j.length)+" %":"–"}</b></div></div>
+<div class="boite"><h2>🏆 Meilleurs salariés</h2>${(rhInfos?.bilan?.top||[]).slice(0,3).map((x,k)=>l(["🥇","🥈","🥉"][k]+" n°"+x.i+" · "+STYLES[x.st],Math.round(100*x.ok/x.n)+" % gagnantes")).join("")||"<p>Premier bilan au prochain passage.</p>"}</div>
+<div class="boite"><h2>💸 Dernières ventes</h2>${j.slice(0,8).map(x=>l(x.s.replace("USDT",""),`<span class="${x.gain>=0?"vert":"rouge"}">${signe(x.gain)}</span>`)).join("")||"<p>Aucune pour l’instant.</p>"}</div>`}
+let tChoix="BTCUSDT",tSerie,tGraphe;
+$("trader").innerHTML=`<input id="t-q" placeholder="🔎 Chercher une crypto"><div class="puces" id="t-l"></div><div class="boite"><h2 id="t-nom"></h2><div id="t-g"></div><button class="gros-b" id="t-achat">Acheter (argent fictif)</button><p id="t-msg"></p></div><div class="boite"><h2>Mes positions</h2><div id="t-pos"></div></div>`;
+function tListe(){const q=$("t-q").value.trim().toUpperCase();$("t-l").innerHTML=tous.filter(t=>t.symbol.endsWith("USDT")&&t.symbol.startsWith(q)).sort((a,b)=>b.quoteVolume-a.quoteVolume).slice(0,20).map(t=>`<button data-s="${t.symbol}" class="${t.symbol===tChoix?"actif":""}">${t.symbol.replace("USDT","")} <span class="${t.priceChangePercent>=0?"vert":"rouge"}">${(+t.priceChangePercent).toFixed(1)} %</span></button>`).join("")}
+function tEtat(){const t=tous.find(x=>x.symbol===tChoix);$("t-nom").textContent=tChoix.replace("USDT","")+(t?" · "+(+t.lastPrice)+" $":"");
+$("t-achat").textContent="Acheter "+((demo.reg||{}).mise||2)+" € (argent fictif)";
+$("t-pos").innerHTML=Object.entries(demo.pos||{}).map(([s,a])=>{const x=tous.find(y=>y.symbol===s);return`<p class="rang"><span>${s.replace("USDT","")}<br><small>${eur(a.mise)} · ${a.c}</small></span><button data-v-s="${s}">Vendre</button></p>`}).join("")||"<p>Aucune position.</p>"}
+async function tCourbe(){try{if(!tGraphe){tGraphe=LightweightCharts.createChart($("t-g"),{autoSize:true,layout:{background:{color:"#140e26"},textColor:"#c9bdf0"},grid:{vertLines:{visible:false},horzLines:{color:"#2c2150"}},timeScale:{timeVisible:true}});tSerie=tGraphe.addCandlestickSeries({upColor:"#5ef2c2",downColor:"#ff7a9a",borderVisible:false,wickUpColor:"#5ef2c2",wickDownColor:"#ff7a9a"})}
+const s=tChoix,k=await(await fetch("https://data-api.binance.vision/api/v3/klines?symbol="+s+"&interval=15m&limit=200")).json();if(s!==tChoix)return;
+const p=+k.at(-1)[4],d=p>=100?2:p>=1?4:8;tSerie.applyOptions({priceFormat:{type:"price",precision:d,minMove:10**-d}});tSerie.setData(k.map(x=>({time:x[0]/1000,open:+x[1],high:+x[2],low:+x[3],close:+x[4]})))}catch(e){console.log(e);$("t-msg").textContent="Graphique indisponible, réessaie."}}
+const envoyer=o=>{if(!lireSujet()){$("panneau").hidden=false;panneau();return}ordonner(o);$("panneau").hidden=false};
+$("t-q").oninput=tListe;
+$("trader").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.s){tChoix=b.dataset.s;$("t-msg").textContent="";tListe();tEtat();tCourbe()}
+if(b.dataset.vS)envoyer("vendre:"+b.dataset.vS);if(b.id==="t-achat")envoyer("acheter:"+tChoix)};
+$("onglets").addEventListener("click",e=>{if(e.target.dataset.v==="graph"){tListe();tEtat();tCourbe()}if(e.target.dataset.v==="reco")voirBeau()});
+setInterval(()=>{if(document.body.className==="graph"){tEtat();if(!$("t-l").children.length)tListe()}else voirBeau()},3000);
+setInterval(()=>{if(document.body.className==="graph")tCourbe()},30000);voirBeau();
+if(document.body.className==="graph"){tListe();tEtat();tCourbe()}
 </script>
 </body></html>

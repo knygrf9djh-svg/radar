@@ -41,6 +41,40 @@ const note = b => { if (b.n < 10) return -1; if (!b.ex) { if (b.t <= 0) return -
   const ouverts = new Set([...Object.keys(d.pos), ...bots.filter(b => b.pos).map(b => b.pos.s)]);
   const liste = [...top, ...marche.filter(t => ouverts.has(t.symbol) && !top.includes(t))];
   const dansTop = new Set(top.map(t => t.symbol));
+  REG.mise = d.miseChoisie || 2;
+  if (process.env.NTFY_TOPIC) {
+    try {
+      const r = await fetch("https://ntfy.sh/" + process.env.NTFY_TOPIC + "-ordres/json?poll=1&since=12h");
+      for (const ligne of (await r.text()).split("\n").filter(Boolean)) {
+        const m = JSON.parse(ligne);
+        if (m.event !== "message" || (e.lus || []).includes(m.id)) continue;
+        e.lus = [...(e.lus || []), m.id].slice(-200);
+        const [quoi, val] = m.message.split(":");
+        const t = marche.find(x => x.symbol === val), maintenant = Date.now();
+        const vendre = sym => {
+          const a = d.pos[sym], x = marche.find(y => y.symbol === sym);
+          if (!a || !x) return;
+          const recu = a.qte * +x.lastPrice / taux * .999, gain = recu - a.mise;
+          d.solde += recu; d.frais += a.mise * .002; delete d.pos[sym];
+          d.journal.unshift({ c: a.c, t: maintenant, h: new Date().toLocaleString("fr", { timeZone: "Europe/Paris" }), s: sym, recu, gain });
+        };
+        let fait = true;
+        if (quoi === "stop") d.pilote = false;
+        else if (quoi === "start") d.pilote = true;
+        else if (quoi === "tout") Object.keys(d.pos).forEach(vendre);
+        else if (quoi === "vendre" && d.pos[val]) vendre(val);
+        else if (quoi === "mise" && [1, 2, 5, 10].includes(+val)) REG.mise = d.miseChoisie = +val;
+        else if (quoi === "exigence") d.exigence = val === "on";
+        else if (quoi === "acheter" && t && +t.lastPrice > 0 && val.endsWith("USDT") && !d.pos[val] && d.solde >= REG.mise) {
+          const p = +t.lastPrice;
+          d.pos[val] = { c: "Toi", sens: 1, t: maintenant, max: 36e5, mise: REG.mise, qte: REG.mise * .999 * taux / p, obj: p * 1.02, stop: p * .985 };
+          d.solde -= REG.mise;
+        } else fait = false;
+        ordre(maintenant, (fait ? "Ordre exécuté : " : "Ordre impossible : ") + m.message);
+      }
+    } catch (x) { console.log("Ordres illisibles", x.message); }
+  }
+  for (const sym in d.pos) if (!liste.some(t => t.symbol === sym)) { const t = marche.find(x => x.symbol === sym); if (t) liste.push(t); }
   const series = new Map();
   for (const t of liste) {
     try {
@@ -91,7 +125,7 @@ const note = b => { if (b.n < 10) return -1; if (!b.ex) { if (b.t <= 0) return -
         const t = prets[Math.random() * prets.length | 0], h = hist[t.symbol], p = h[19], m = p / h[14] - 1;
         if (!REG.off.includes(b.st) && [() => m > b.seuil, () => h[18] / h[0] - 1 < -b.seuil * 2 && p > h[18], () => +t.priceChangePercent > 3 && m > b.seuil / 2, () => p / h[0] - 1 > b.seuil && h[10] > h[0], () => m > b.seuil / 3 && p > h[18], () => p > Math.max(...h.slice(0, 19)) * (1 + b.seuil / 3), () => +t.priceChangePercent < -3 && m > b.seuil / 2, () => p > h[13] && h[13] > h[6] && h[6] > h[0]][b.st]()) {
           b.pos = { s: t.symbol, e: p, t: T };
-          if (T > avant && elite.has(b.i) && autorise(b.st, t.symbol, T) && d.pilote && !d.pos[t.symbol] && d.solde >= REG.mise && engage() + REG.mise <= REG.part / 100 * fonds() && fonds() >= d.ref - REG.perte) {
+          if (T > avant && (d.exigence === false ? elite.has(b.i) : b.n >= 20 && b.ok / b.n >= .8 && note(b) > 0) && autorise(b.st, t.symbol, T) && d.pilote && !d.pos[t.symbol] && d.solde >= REG.mise && engage() + REG.mise <= REG.part / 100 * fonds() && fonds() >= d.ref - REG.perte) {
             d.pos[t.symbol] = { c: "PDG", sens: 1, t: T, max: b.max, mise: REG.mise, qte: REG.mise * .999 * taux / p, obj: p * (1 + b.obj), stop: p * (1 - b.stop) };
             d.solde -= REG.mise; achats++;
           }
@@ -116,7 +150,7 @@ const note = b => { if (b.n < 10) return -1; if (!b.ex) { if (b.t <= 0) return -
         if (!off && v >= 100 && g < 0 && REG.off.length < 6) { REG.off.push(i); pauses[i] = T; }
         else if (off && T - pauses[i] > 18e5) { REG.off = REG.off.filter(x => x !== i); delete pauses[i]; for (const b of eq) { b.n = 0; b.ok = 0; b.t = 0; delete b.ex; } }
       }
-      REG.mise = (d.stats.PDG?.t || 0) < -2 ? 5 : 10;
+      REG.mise = d.miseChoisie || 2;
       REG.part = top.filter(t => +t.priceChangePercent > 0).length < .4 * top.length ? 20 : 40;
     }
     // Toutes les 5 minutes : chaque manager note son équipe, puis le second cerveau décide
@@ -138,12 +172,15 @@ const note = b => { if (b.n < 10) return -1; if (!b.ex) { if (b.t <= 0) return -
       const mode = top.filter(t => +t.priceChangePercent > 0).length < .4 * top.length ? "prudent" : "normal";
       if (mode !== c.mode) { c.mode = mode; ordre(T, "Mode " + mode + (mode === "prudent" ? " : mises réduites" : "")); }
     }
-    if (c.mode === "prudent") REG.mise = 5;
+    if (c.mode === "prudent") REG.mise = Math.min(d.miseChoisie || 2, 1);
   }
   e.elite = [...elite];
   e.maj = fin;
+  e.bilan = { t: fin, top: bots.filter(b => b.n >= 10).sort((a, b) => b.t / b.n - a.t / a.n).slice(0, 10)
+    .map(b => ({ i: b.i, st: b.st, n: b.n, ok: b.ok, moy: b.t / b.n })), a80: bots.filter(b => b.n >= 20 && b.ok / b.n >= .8 && b.t > 0).length };
   fs.writeFileSync("employes.json", JSON.stringify(e));
   console.log(sec + " s rejouées, " + bots.reduce((a, b) => a + b.n, 0) + " ventes, " + bots.filter(b => note(b) > 0).length + " certifiés");
-  if (process.env.NTFY_TOPIC && (achats || ventes))
-    await fetch("https://ntfy.sh/" + process.env.NTFY_TOPIC, { method: "POST", body: `PDG (démo) : ${achats} achat(s), ${ventes} vente(s), capital ${fonds().toFixed(2)} €` });
+  if (process.env.NTFY_TOPIC)
+    await fetch("https://ntfy.sh/" + process.env.NTFY_TOPIC, { method: "POST", body: `Bilan : capital ${fonds().toFixed(2)} €, ${achats} achat(s), ${ventes} vente(s)\n` +
+      e.bilan.top.slice(0, 3).map((x, k) => `${k + 1}. salarié n°${x.i} : ${Math.round(100 * x.ok / x.n)} % gagnantes, ${(100 * x.moy).toFixed(2)} % par vente`).join("\n") });
 })().catch(x => { console.error(x); process.exit(1); });
